@@ -403,3 +403,36 @@ approach	v	приближаться	motion
 disable	v	отключать	obj
 count	v	считать	obj
 count	v	считать	intr
+# wondertown additions
+chisel	n	долото
+twig	n	ветка
+horse	n	конь
+meandering	a	извилистый
+prowl	v	красться	motion
+clutter	v	загромождать	obj
+coil	v	свернуться	intr
+dangle	v	свисать	intr
+tumble	v	падать	intr
+protrude	v	выдаваться	intr
+meander	v	петлять	intr
+paint	v	раскрашивать	obj
+discard	v	выбрасывать	obj
+# limehouse-killings additions
+portrait	n	портрет
+investigation	n	расследование
+interrogation	n	допрос
+accusation	n	обвинение
+confession	n	признание
+fingerprint	n	отпечаток		пальцев
+suspicion	n	подозрение
+testimony	n	показание
+# blackwood-horror additions
+patient	n	пациент
+experiment	n	эксперимент
+procedure	n	процедура
+specimen	n	образец
+operating	a	операционный
+expire	v	умирать	intr
+inject	v	вводить	obj
+restrain	v	удерживать	obj
+sedate	v	усыплять	obj

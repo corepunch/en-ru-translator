@@ -15,6 +15,10 @@ local pronouns = {
     anyone={"кто-нибудь","s","3","m"}, anybody={"кто-нибудь","s","3","m"},
     everyone={"все","p","3","m"}, everybody={"все","p","3","m"},
     everything={"всё","s","3","n"}, anything={"что-нибудь","s","3","n"},
+    myself={"себя","s","1","m"}, yourself={"себя","s","2","m"},
+    himself={"себя","s","3","m"}, herself={"себя","s","3","f"},
+    itself={"себя","s","3","n"}, ourselves={"себя","p","1","m"},
+    themselves={"себя","p","3","m"}, yourselves={"себя","p","2","m"},
 }
 local possessives = {my="мой", your="твой", his="его", her="её", its="его",
     our="наш", their="их", whose="чей"}
@@ -135,6 +139,14 @@ local function analyse_words(data, words)
                 if base then expansion = {base,"have"} end
             end
             if not expansion then
+                local base = t.word:match("^(.+)'d$")
+                if base then expansion = {base,"had"} end
+            end
+            if not expansion then
+                local base = t.word:match("^(.+)'re$")
+                if base then expansion = {base,"are"} end
+            end
+            if not expansion then
                 if t.word == "cannot" then expansion = {"can", "not"} end
             end
             if not expansion then
@@ -248,6 +260,7 @@ local function np(ctx, i, last, depth)
     local par = lex.paradigm(data, lemma,"n")
     local english_lemma = head.pos.n and head.pos.n.root or head.word
     number = p and p[2] or head.pos.n and head.pos.n.feature or "s"
+    if par and par.variants:match("^p") and not par.variants:match("s[ngdail]") then number="p" end
     if head.word == "you" and ctx.formal then lemma, number = "вы", "p" end
     if english_lemma == "news" then number = "s" end
     if quantity then number = quantity == 1 and "s" or "p" end
@@ -553,6 +566,17 @@ clause = function(ctx, first, last, depth, gap, inherited, inherited_label)
             end
         end
     end
+    local coord_subject
+    if subject and not v and not ex and not inherited and i and i<=last
+        and (t[i].word=="and" or t[i].word=="or") then
+        local second,second_end=np(ctx,i+1,last)
+        if second then
+            local try_v,try_next=verb(ctx,second_end,last)
+            if try_v then
+                coord_subject=second; v,nextpos=try_v,try_next
+            end
+        end
+    end
     local inverted
     if opening and (not v or not subject or t[lead] and t[lead].aux) then
         local candidate_verb, start=verb(ctx,lead,last)
@@ -631,6 +655,7 @@ clause = function(ctx, first, last, depth, gap, inherited, inherited_label)
     if imperative then v.tense="imperative" end
     local lemma,frame=sense(ctx,v,obj,gap,directional)
     local features=subject or default_subject
+    if coord_subject then features={num="p",person="3",gender=features.gender,animate=features.animate} end
     local out={}
     local function put(s) if s and s~="" then out[#out+1]=s end end
     if opening then put(opening) end
@@ -644,6 +669,7 @@ clause = function(ctx, first, last, depth, gap, inherited, inherited_label)
         if inherited_label then put(inherited_label)
         elseif possess and obj then put("у " .. noun(ctx,subject,"g",true))
         else put(noun(ctx,subject,"n")) end
+        if coord_subject then put("и"); put(noun(ctx,coord_subject,"n")) end
         if rel then if not is_content then put(",") end; put(rel); put(",") end
         if deferred_pp then
             if preps[t[deferred_pp].word] then
@@ -673,18 +699,26 @@ clause = function(ctx, first, last, depth, gap, inherited, inherited_label)
     else
         if neg then put("не") end
         if v.modal and not v.passive then
-            put(v.modal=="can" and lex.verb(data,modals.can,features,v.tense) or modals[v.modal])
+            local mw=modals[v.modal]
+            if v.modal=="can" then put(lex.verb(data,mw,features,v.tense))
+            elseif v.modal=="must" then put(lex.short(data,mw,features) or mw)
+            else put(mw) end
         end
         local conjugated = lex.verb(data,lemma,imperative and {num=ctx.formal and "p" or "s",person="2",gender="m"} or features,
             v.modal and "inf" or imperative and "imperative" or v.tense)
         if v.passive and frame ~= "passive" then
+            local function modal_word()
+                if v.modal=="can" then return lex.verb(data,modals.can,features,v.tense)
+                elseif v.modal=="must" then return lex.short(data,modals.must,features) or modals.must
+                else return modals[v.modal] end
+            end
             local generated = lex.passive(data,lemma,features)
             if generated then
                 conjugated=generated
-                if v.modal then put(v.modal=="can" and "может быть" or modals[v.modal].." быть")
+                if v.modal then put(modal_word()); put("быть")
                 elseif v.tense~="present" then put(lex.verb(data,"быть",features,v.tense)) end
             elseif v.modal then
-                put(v.modal=="can" and lex.verb(data,modals.can,features,v.tense) or modals[v.modal])
+                put(modal_word())
             end
         end
         put(conjugated)
@@ -745,6 +779,10 @@ clause = function(ctx, first, last, depth, gap, inherited, inherited_label)
             put(compound_join); put(clause(ctx,i+2,last,depth+1)); break
         elseif w=="right" and place(ctx,i+1,last,frame=="motion") then
             put("прямо"); i=i+1
+        elseif (w=="and" or w=="or") and linked_subject
+            and not (linked_subject and linked_verb and vtoken(t[linked_verb])) then
+            local tail_case=obj and (copula and "n" or object_case(frame)) or "n"
+            put(joins[w]); put(noun(ctx,linked_subject,tail_case)); i=linked_verb or i+1
         elseif joins[w] and (not pp or linked_subject and vtoken(t[linked_verb])) then
             if w~="and" and w~="or" and out[#out]~="," then put(",") end
             put(joins[w])
@@ -786,6 +824,14 @@ clause = function(ctx, first, last, depth, gap, inherited, inherited_label)
                 put(pp[1])
                 i=i+1
             end
+        elseif t[i].raw=="," and i<last and vtoken(t[i+1]) and t[i+1].pos.v.feature=="ing"
+            and subject then
+            put(","); put(clause(ctx,i+1,last,depth+1,nil,subject,"")); break
+        elseif t[i].raw=="," and i+1<last and possessives[t[i+1].word] then
+            put(","); i=i+1
+            local abs_np, abs_end=np(ctx,i,last)
+            if abs_np then put(noun(ctx,abs_np,"n")); i=abs_end
+            else put(single(ctx,t[i])); i=i+1 end
         else put(single(ctx,t[i])); i=i+1 end
     end
     return tokenize.format(out)

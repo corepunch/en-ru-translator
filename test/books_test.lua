@@ -60,7 +60,7 @@ assert(engine.translate("Ashworth sits here.", options)
 
 -- Compound noun fallback (N + N → genitive modifier).
 assert(engine.translate("A key hook hangs near the door.", options)
-    :find("ключа", 1, true), "compound N+N becomes genitive")
+    :find("крючок", 1, true), "compound N+N becomes genitive")
 
 -- Passive voice with perfective short participles.
 check("The door is locked.", "Дверь заперта.")

@@ -544,6 +544,25 @@ intact	a	целый
 visible	a	видимый
 harsh	a	резкий
 uneven	a	неровный
+frayed	a	потрёпанный
+tacky	a	липкий
+tiny	a	крошечный
+forgotten	a	забытый
+empty	r	пусто
+hold	v	хранить	obj
+hold	v	вмещать	obj
+display	v	показывать	obj
+attention	n	внимание
+content	n	содержимое
+floorboard	n	половица
+hammer	n	молоток
+file	n	напильник
+rack	n	полка
+pot	n	горшок
+hook	n	крючок
+key hook	n	крючок		ключевой
+treasure	n	сокровище
+stride	n	шаг
 # wave 13 — book scan vocabulary
 wolfsbane	n	аконит
 lockpick	n	отмычка

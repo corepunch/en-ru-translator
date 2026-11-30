@@ -98,6 +98,37 @@ assert(engine.translate("The gaslight flickers as you enter.", options)
 assert(engine.translate("A cabinet stands here, its door slightly ajar.", options)
     :find("приоткрытая", 1, true), "comma-clause adj agrees with possessive NP")
 
+-- NP past participle prefers adjective entry over imperfective passive.
+check("A box, its lid closed.", "Ящик, его крышка закрытая.")
+
+-- "beyond" as sentence-final adverb (not bare preposition).
+assert(engine.translate("The road stretches beyond.", options)
+    :find("дальше", 1, true), "beyond as adverb at end of clause")
+
+-- Pre-verb adverb does not steal verb slot.
+assert(engine.translate("She still stands here.", options)
+    :find("стоит", 1, true), "adverb before verb")
+
+-- "its" gender agrees with feminine subject.
+assert(engine.translate("A door stands here, its handle broken.", options)
+    :find("её", 1, true), "its → её for feminine subject")
+
+-- Coordinated predicate adjectives after linking verb.
+assert(engine.translate("The air is dusty and still.", options)
+    :find("неподвижный", 1, true), "adjective coordination after copula")
+
+-- "most" as determiner with genitive noun.
+assert(engine.translate("Most doors hang open.", options)
+    :find("Большинство", 1, true), "most as determiner")
+
+-- "most" as superlative marker.
+assert(engine.translate("The most dangerous path.", options)
+    :find("амая", 1, true), "most as superlative")
+
+-- Perfective passive in NP participle.
+assert(engine.translate("A note pinned to the wall.", options)
+    :find("приколот", 1, true), "NP participle uses perfective passive")
+
 -- Adventure adapter headings.
 local function heading(en, ru)
     local got = locale.heading(en)

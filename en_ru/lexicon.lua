@@ -116,15 +116,28 @@ function M.english(data, word, pos)
         for root in exception:gmatch("[^|]+") do
             if root ~= word and has(data, root, pos) then
                 return root, pos == "v" and (word:match("ing$") and "ing" or "past")
-                    or pos == "n" and "p" or nil
+                    or pos == "n" and "p"
+                    or pos == "a" and word:match("er$") and "comp"
+                    or nil
             end
         end
     end
-    if direct then return word end
-
-    local function find(stem, ending, feature)
-        if stem and has(data, stem .. ending, pos) then return stem .. ending, feature end
+    local function find(stem, ending)
+        if stem and has(data, stem .. ending, pos) then return stem .. ending end
     end
+    if pos == "a" and word:match("er$") then
+        local root = find(word:match("^(.+)er$"), "")
+            or find(word:match("^(.+)er$"), "e")
+        if not root and word:match("ier$") then
+            root = find(word:match("^(.+)ier$"), "y")
+        end
+        if not root then
+            local stem = word:match("^(.-)(%a)%2er$")
+            if stem then root = find(stem .. word:sub(#stem+1, #stem+1), "") end
+        end
+        if root then return root, "comp" end
+    end
+    if direct then return word end
     if pos == "v" then
         local stem, suffix = word:match("^(.+)(ing)$")
         if not stem then stem, suffix = word:match("^(.+)(ed)$") end

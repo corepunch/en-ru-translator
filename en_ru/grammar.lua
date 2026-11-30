@@ -244,6 +244,10 @@ local function np(ctx, i, last, depth)
     if t[i].word=="all" and i<last and (articles[t[i+1].word] or lexical_head(t[i+1])) then
         mods[#mods+1]="весь"; i=i+1
     end
+    local most_det
+    if t[i].word=="most" and i<last and (lexical_head(t[i+1]) or t[i+1].pos.a) then
+        most_det=true; i=i+1
+    end
     if articles[t[i].word] then neg = t[i].word == "no"; i = i + 1 end
     if i <= last and possessives[t[i].word] and i < last and
             (not pronouns[t[i].word] or lexical_head(t[i+1]) or t[i+1].pos.a) then
@@ -267,6 +271,7 @@ local function np(ctx, i, last, depth)
                  or (i+2<=last and articles[t[i+2].word])) then break end
         local n_sense=candidate(data,t[i],"n")
         if n_sense and n_sense.authored and not candidate(data,t[i],"a").authored then break end
+        if t[i].pos.a.feature=="comp" then mods[#mods+1]="более" end
         mods[#mods + 1] = candidate(data,t[i],"a").word
         i=i+1
         if coordinated then mods[#mods+1]=false; i=i+1 end
@@ -363,7 +368,26 @@ local function np(ctx, i, last, depth)
         local vsense=candidate(data,vt,"v")
         if vsense then
             local gender=par and par.flags:sub(1,1) or "m"
-            local part_form=vt.pos.v.feature=="past" and lex.passive(data,vsense.word,{num=number,gender=gender})
+            local anim=par and par.flags:sub(2,2) or "-"
+            local part_form
+            if vt.pos.v.feature=="past" then
+                local adj=vt.pos.a and candidate(data,vt,"a")
+                if adj then
+                    part_form=lex.adjective(data,adj.word,number,gender,"n",anim)
+                else
+                    local vsenses=lexical(data,vt,"v")
+                    for _,s in ipairs(vsenses) do
+                        local vp=lex.paradigm(data,s.word,"v")
+                        if vp and vp.flags:sub(4,4)=="f" then
+                            local pp=lex.passive(data,s.word,{num=number,gender=gender})
+                            if pp and pp~=s.word then part_form=pp; break end
+                        end
+                    end
+                    if not part_form then
+                        part_form=lex.passive(data,vsense.word,{num=number,gender=gender})
+                    end
+                end
+            end
             local pp_prep, pp_obj
             local pp_end=i+2
             if i+2<=last and preps[t[i+2].word] then
@@ -387,14 +411,17 @@ local function np(ctx, i, last, depth)
     return {lemma=lemma, complement=complement, child=child, participle=participle, num=number, person=p and p[3] or "3",
         gender=p and p[4] or par and par.flags:sub(1,1) or "m",
         animate=par and par.flags:sub(2,2) or p and "+" or "-",
-        neg=neg, mods=mods, possessive=possessive, count=count, quantity=quantity, word=english_lemma,
+        neg=neg, mods=mods, possessive=possessive, count=count, quantity=quantity, most=most_det, word=english_lemma,
         content=sense and sense.frame == "content", token=head}, finish or i + 1
 end
 
 local function noun(ctx, group, case, pp)
     local forms, num = {}, group.num
     local nouncase, nounnum = case,num
-    if group.quantity then
+    if group.most then
+        forms[#forms+1]="большинство"
+        nouncase,nounnum="g","p"
+    elseif group.quantity then
         local value = group.quantity
         local last, tens = value % 10, value % 100
         if (case == "n" or case == "a") and not (case == "a" and group.animate == "+") then
@@ -532,7 +559,7 @@ local function existential_at(ctx,i,last)
     end
 end
 
-local prep_frames = {v_loc={"в","l"}, v_acc={"в","a"}, nad_ins={"над","i"}, za_ins={"за","i"}, na_loc={"на","l"}, na_acc={"на","a"}}
+local prep_frames = {v_loc={"в","l"}, v_acc={"в","a"}, nad_ins={"над","i"}, za_ins={"за","i"}, na_loc={"на","l"}, na_acc={"на","a"}, ot_gen={"от","g"}}
 local function sense(ctx, v, obj, gap, direction)
     local group = lexical(ctx.data,v.token,"v")
     local best,max
@@ -704,8 +731,14 @@ clause = function(ctx, first, last, depth, gap, inherited, inherited_label)
     if ex then subject,i=nil,lead+1 end
     local v,nextpos=verb(ctx,i or lead,last)
     local deferred_pp
+    local pre_verb_adverb
+    if v and not v.token.aux and v.token.pos.r and nextpos<=last and vtoken(t[nextpos]) then
+        local try_v,try_next=verb(ctx,nextpos,last)
+        if try_v then pre_verb_adverb=single(ctx,t[i]); v,nextpos=try_v,try_next end
+    end
     if subject and not v and not ex and not inherited and i and i<=last then
-        if preps[t[i].word] or is_place(t[i].word) or (t[i].raw:match("^%u") and not vtoken(t[i])) then
+        if preps[t[i].word] or is_place(t[i].word) or (t[i].raw:match("^%u") and not vtoken(t[i]))
+            or (t[i].pos.r and not vtoken(t[i])) then
             local search_start=i+1
             if preps[t[i].word] then
                 local pp_obj,pp_end=np(ctx,i+1,last)
@@ -784,6 +817,7 @@ clause = function(ctx, first, last, depth, gap, inherited, inherited_label)
                 words[#words+1]=","; j=j+1
                 local poss_word=possessives[t[j].word]
                 if t[j].word=="your" and ctx.formal then poss_word="ваш" end
+                if t[j].word=="its" and subject and subject.gender=="f" then poss_word="её" end
                 j=j+1
                 local abs_head,abs_end=np(ctx,j,last)
                 if not abs_head and j<=last and t[j].pos.n then
@@ -802,6 +836,7 @@ clause = function(ctx, first, last, depth, gap, inherited, inherited_label)
                     words[#words+1]=noun(ctx,abs_head,"n")
                     j=abs_end
                     while j<=last do
+                        if not t[j] or not t[j].pos then break end
                         if t[j].pos.r and not t[j].pos.a then
                             words[#words+1]=single(ctx,t[j]); j=j+1
                         elseif t[j].pos.a and not is_place(t[j].word) then
@@ -815,6 +850,28 @@ clause = function(ctx, first, last, depth, gap, inherited, inherited_label)
                             if vs then
                                 words[#words+1]=lex.adjective(data,vs.word,abs_head.num,abs_head.gender,"n",abs_head.animate or "-")
                             else words[#words+1]=single(ctx,t[j]) end
+                            j=j+1
+                        elseif vtoken(t[j]) and t[j].pos.v.feature=="past" then
+                            local adj=t[j].pos.a and candidate(data,t[j],"a")
+                            if adj then
+                                words[#words+1]=lex.adjective(data,adj.word,abs_head.num,abs_head.gender,"n",abs_head.animate or "-")
+                            else
+                                local abs_subj={num=abs_head.num,gender=abs_head.gender,person="3"}
+                                local senses=lexical(data,t[j],"v")
+                                local pp_out
+                                for _,s in ipairs(senses) do
+                                    local vp=lex.paradigm(data,s.word,"v")
+                                    if vp and vp.flags:sub(4,4)=="f" then
+                                        local pp=lex.passive(data,s.word,abs_subj)
+                                        if pp and pp~=s.word then pp_out=pp; break end
+                                    end
+                                end
+                                if not pp_out then
+                                    local vs=candidate(data,t[j],"v")
+                                    if vs then pp_out=lex.passive(data,vs.word,abs_subj) end
+                                end
+                                words[#words+1]=pp_out or single(ctx,t[j])
+                            end
                             j=j+1
                         else break end
                     end
@@ -898,6 +955,7 @@ clause = function(ctx, first, last, depth, gap, inherited, inherited_label)
         end
     end
     local neg=v.neg or obj and (obj.neg or negative_pronouns[obj.word])
+    put(pre_verb_adverb)
     if ex or possess and obj then
         local ex_features=neg and {num="s",gender="n",person="3"} or obj or features
         local copula_word=v.tense=="past" and lex.verb(data,"быть",ex_features,"past")
@@ -955,6 +1013,17 @@ clause = function(ctx, first, last, depth, gap, inherited, inherited_label)
             put(v.tense=="present" and lex.short(data,pred,features) or
                 lex.adjective(data,pred,features.num,features.gender,v.tense=="present" and "n" or "i",features.animate or "-"))
             i=i+1
+            while i<=last and (t[i].word=="and" or t[i].word=="or")
+                and i+1<=last and t[i+1].pos.a and not is_place(t[i+1].word) do
+                put(joins[t[i].word])
+                local coord_adj=candidate(data,t[i+1],"a")
+                if coord_adj then
+                    put(v.tense=="present" and lex.short(data,coord_adj.word,features) or
+                        lex.adjective(data,coord_adj.word,features.num,features.gender,
+                            v.tense=="present" and "n" or "i",features.animate or "-"))
+                else put(single(ctx,t[i+1])) end
+                i=i+2
+            end
             if i<=last and t[i].word=="to" and i+1<=last and vtoken(t[i+1]) and not t[i+1].aux then
                 if modifier=="слишком" then put(","); put("чтобы") end
                 put(sense(ctx,{token=t[i+1],tense="present"},nil,true,false))
@@ -1064,7 +1133,8 @@ clause = function(ctx, first, last, depth, gap, inherited, inherited_label)
                 end
                 i=following
             else
-                put(pp[1])
+                local adv=t[i].pos.r and candidate(data,t[i],"r")
+                put(adv and adv.word or pp[1])
                 i=i+1
             end
         elseif t[i].raw=="," and i<last and vtoken(t[i+1]) and t[i+1].pos.v.feature=="ing"
@@ -1098,6 +1168,7 @@ clause = function(ctx, first, last, depth, gap, inherited, inherited_label)
             put(","); i=i+1
             local abs_np, abs_end=np(ctx,i,last)
             if abs_np then
+                if t[i].word=="its" and subject and subject.gender=="f" then abs_np.possessive="её" end
                 put(noun(ctx,abs_np,"n")); i=abs_end
                 while i<=last do
                     if t[i].pos.r and not t[i].pos.a then
@@ -1114,15 +1185,52 @@ clause = function(ctx, first, last, depth, gap, inherited, inherited_label)
                             put(lex.adjective(data,vs.word,abs_np.num,abs_np.gender,"n",abs_np.animate or "-"))
                         else put(single(ctx,t[i])) end
                         i=i+1
+                    elseif vtoken(t[i]) and t[i].pos.v.feature=="past" then
+                        local abs_subj={num=abs_np.num,gender=abs_np.gender,person="3"}
+                        local senses=lexical(data,t[i],"v")
+                        local pp_out
+                        for _,s in ipairs(senses) do
+                            local p=lex.paradigm(data,s.word,"v")
+                            if p and p.flags:sub(4,4)=="f" then
+                                local pp=lex.passive(data,s.word,abs_subj)
+                                if pp and pp~=s.word then pp_out=pp; break end
+                            end
+                        end
+                        if not pp_out then
+                            local adj=candidate(data,t[i],"a")
+                            if adj then
+                                pp_out=lex.adjective(data,adj.word,abs_np.num,abs_np.gender,"n",abs_np.animate or "-")
+                            end
+                        end
+                        if not pp_out then
+                            for _,s in ipairs(senses) do
+                                local pp=lex.passive(data,s.word,abs_subj)
+                                if pp and pp~=s.word then pp_out=pp; break end
+                            end
+                        end
+                        put(pp_out or single(ctx,t[i]))
+                        i=i+1
                     else break end
                 end
             else put(single(ctx,t[i])); i=i+1 end
         elseif t[i].pos.a and not t[i].pos.r and not is_place(t[i].word) and subject then
             local adj=candidate(data,t[i],"a")
             if adj then
+                if t[i].pos.a.feature=="comp" then put("более") end
                 put(lex.adjective(data,adj.word,features.num,features.gender,"n",features.animate or "-"))
             else put(single(ctx,t[i])) end
             i=i+1
+            if linking then
+                while i<=last and (t[i].word=="and" or t[i].word=="or")
+                    and i+1<=last and t[i+1].pos.a and not is_place(t[i+1].word) do
+                    put(joins[t[i].word])
+                    local coord_adj=candidate(data,t[i+1],"a")
+                    if coord_adj then
+                        put(lex.adjective(data,coord_adj.word,features.num,features.gender,"n",features.animate or "-"))
+                    else put(single(ctx,t[i+1])) end
+                    i=i+2
+                end
+            end
         else put(single(ctx,t[i])); i=i+1 end
     end
     return tokenize.format(out)

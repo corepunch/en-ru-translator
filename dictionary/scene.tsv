@@ -486,8 +486,7 @@ earth	n	земля
 feel	v	чувствовать	intr
 taste	v	пробовать	obj
 plaque	n	табличка
-bookshelf	n	книжная полка
-bookshelves	n	книжные полки
+bookshelf	n	полка		книжный
 hall	n	зал
 corroded	a	изъеденный
 leather-bound	a	кожаный
@@ -505,3 +504,52 @@ tattered	a	потрёпанный
 medical	a	медицинский
 entrance	n	вход
 faded	a	выцветший
+# wave 12 — IF sense overrides (3 books scan)
+most	a	самый
+still	a	неподвижный
+director	n	директор
+quarter	n	помещение
+quarters	n	помещения
+spring	n	пружина
+coat	n	пальто
+flap	n	створка
+dot	v	усеивать	obj
+bottom	n	дно
+counter	n	стойка
+filing	a	картотечный
+creased	a	мятый
+folded	a	сложенный
+unsent	a	неотправленный
+undisturbed	a	нетронутый
+streetlamp	n	фонарь		уличный
+dismissive	a	пренебрежительный
+carpeted	a	ковровый
+half-open	a	полуоткрытый
+beyond	r	дальше
+pet	n	питомец
+grow	v	становиться	intr
+separate	v	отделять	obj,ot_gen
+# wave 13 — book scan vocabulary
+wolfsbane	n	аконит
+lockpick	n	отмычка
+bedframe	n	каркас		кроватный
+pew	n	скамья
+beeswax	n	воск		пчелиный
+crescent	n	полумесяц
+elegant	a	элегантный
+soggy	a	промокший
+trapped	a	запертый
+unlatched	a	незапертый
+refrigerated	a	холодильный
+potting	a	посадочный
+tight	a	тугой
+indoors	r	внутри
+violently	r	яростно
+within	r	внутри
+mordecai	n	Мордекай
+blackwood	n	Блэквуд
+# limehouse proper nouns
+ashworth	n	Ашуорт
+hudson	n	Худсон
+moriarty	n	Мориарти
+lestrade	n	Лестрейд

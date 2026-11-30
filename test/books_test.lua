@@ -139,6 +139,12 @@ assert(engine.translate("Grandfather Tolliver's workshop.", options)
 assert(engine.translate("He tries to open the door.", options)
     :find("открыть", 1, true), "to-infinitive prefers perfective")
 
+-- Participial phrase as modifier at clause start.
+assert(engine.translate("Filled with smoke, the room feels oppressive.", options)
+    :find("аполнен", 1, true), "participial phrase: filled with")
+assert(engine.translate("Covered in dust.", options)
+    :find("окрыт", 1, true), "participial phrase: covered in")
+
 -- "it" with copula becomes "это", not "оно".
 check("It is not a real streetlamp.", "Это не настоящий уличный фонарь.")
 

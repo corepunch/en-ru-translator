@@ -189,7 +189,7 @@ lock	v	запирать	obj
 lock	v	запереть	obj
 search	v	искать	obj
 search	v	обыскивать	obj
-watch	v	наблюдать	obj
+watch	v	наблюдать	za_ins
 watch	v	смотреть	obj
 look	v	смотреть	intr
 look	v	выглядеть	intr
@@ -624,7 +624,7 @@ tool	n	инструмент
 treasure	n	сокровище
 cling	v	цепляться	intr
 drift	v	заносить	intr
-dominate	v	господствовать	obj
+dominate	v	господствовать	v_loc
 permeate	v	пронизывать	obj
 separate	v	отделять	obj
 interrupt	v	прерывать	obj
@@ -875,3 +875,46 @@ plate	n	тарелка
 blow	v	дуть	intr
 stream	n	ручей
 appear	v	казаться	content
+# phrasal verbs
+pick up	v	поднимать	obj
+pick up	v	подобрать	obj
+give up	v	сдаваться	intr
+turn on	v	включать	obj
+turn off	v	выключать	obj
+# wave 7 nouns
+weight	n	вес
+sawdust	n	опилки
+floorboard	n	половица
+fixture	n	светильник
+paneling	n	обшивка
+overgrowth	n	заросли
+footstep	n	шаг
+stairwell	n	лестничная клетка
+cellar	n	погреб
+passage	n	проход
+basement	n	подвал
+# wave 7 adjectives
+arched	a	арочный
+hulking	a	громоздкий
+narrow	a	узкий
+bitter	a	горький
+lying	a	лежащий
+stale	a	затхлый
+# wave 7 verbs
+depict	v	изображать	obj
+contain	v	содержать	obj
+lean	v	опираться	intr
+clatter	v	грохотать	intr
+scratch	v	скрести	intr
+murmur	v	бормотать	intr
+echo	v	отдаваться	intr
+thicken	v	сгущаться	intr
+dim	v	тускнеть	intr
+# wave 7 sense overrides (beat bulk lex)
+hold	v	держать	obj
+ring	n	кольцо
+office	n	кабинет
+case	n	витрина
+opening	n	проём
+dust	n	пыль
+faint	a	слабый

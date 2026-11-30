@@ -15,7 +15,7 @@ check("He walked along the corridor.", "Он гулял вдоль коридо�
 
 -- "like" conjunction for similes (interactive fiction description staple).
 check("Sawdust covers the floor like a golden blanket.",
-    "Опилка покрывает пол, как золотое одеяло.")
+    "Опилки покрывают пол, как золотое одеяло.")
 
 -- "as if" compound conjunction.
 assert(engine.translate("She stopped, as if someone called.", options)

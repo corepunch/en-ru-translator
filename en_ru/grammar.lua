@@ -67,7 +67,16 @@ local bare_place = {
 local compass = {north="север", south="юг", west="запад", east="восток",
     northeast="северо-восток", northwest="северо-запад", southeast="юго-восток", southwest="юго-запад"}
 local vertical = {up="вверх", upward="вверх", upwards="вверх", down="вниз", downward="вниз", downwards="вниз"}
+local surface_nouns = {
+    ceiling=true, roof=true, wall=true, floor=true, table=true, shelf=true,
+    ground=true, surface=true, top=true, stair=true, stairs=true, staircase=true,
+    street=true, rooftop=true, terrace=true, balcony=true, dock=true, wharf=true,
+    hill=true, mountain=true, tree=true, platform=true,
+    hook=true, rafter=true, rafters=true, rack=true, peg=true, nail=true,
+    ledge=true, windowsill=true, mantle=true, countertop=true, workbench=true,
+}
 local function is_place(w) return bare_place[w] or compass[w] or vertical[w] end
+local dir_preps = {to=true,into=true,toward=true,towards=true,onto=true}
 local numerals = {one=1,two=2,three=3,four=4,five=5,six=6,seven=7,eight=8,nine=9,ten=10}
 local number_text = {"один","два","три","четыре","пять","шесть","семь","восемь","девять","десять"}
 local fixed_pronouns = {["его"]=true,["её"]=true,["их"]=true}
@@ -431,6 +440,27 @@ local function place(ctx, first,last,directed,only_preposition)
         if vertical[w] then return vertical[w],first+1 end
         if compass[w] then return "на "..compass[w],first+1 end
     end
+    if w=="from" then
+        if first<last and t[first+1].word=="behind" then
+            local group,after=np(ctx,first+2,last)
+            if group then return "из-за "..noun(ctx,group,"g",true),after end
+        end
+        if first<last and t[first+1].word=="under" then
+            local group,after=np(ctx,first+2,last)
+            if group then return "из-под "..noun(ctx,group,"g",true),after end
+        end
+        local group,after=np(ctx,first+1,last)
+        if group then
+            local prep=(surface_nouns[group.word] or compass[group.word]) and "с" or "из"
+            local noun_text=noun(ctx,group,"g",true)
+            if prep=="с" then
+                local c1,c2=noun_text:sub(1,2),noun_text:sub(3,4)
+                if (c1=="с" or c1=="ш" or c1=="щ") and c2~="" then prep="со" end
+            end
+            return prep.." "..noun_text,after
+        end
+        return nil,first
+    end
     local pp=preps[w]
     if not pp or w=="before" or w=="after" or w=="of" then return nil,first end
     local phrase,after=located_np(ctx,first+1,last,directed and (pp[3] or pp[2]) or pp[2])
@@ -473,6 +503,7 @@ local function existential_at(ctx,i,last)
     end
 end
 
+local prep_frames = {v_loc={"в","l"}, nad_ins={"над","i"}, za_ins={"за","i"}, na_loc={"на","l"}}
 local function sense(ctx, v, obj, gap, direction)
     local group = lexical(ctx.data,v.token,"v")
     local best,max
@@ -486,7 +517,8 @@ local function sense(ctx, v, obj, gap, direction)
         elseif frame=="imperative" then score=score+(v.tense=="imperative" and 20 or -30)
         elseif frame=="motion" then score=score+(direction and 12 or has_obj and -12 or 2)
         elseif frame=="intr" then score=score+(has_obj and -14 or 7)
-        elseif frame=="obj" or frame=="dat" or frame=="gen" or frame=="ins" or frame=="toward" or frame=="dobj" then
+        elseif frame=="obj" or frame=="dat" or frame=="gen" or frame=="ins" or frame=="toward" or frame=="dobj"
+            or prep_frames[frame] then
             score=score+(has_obj and 8 or -5)
         elseif frame=="locative" then score=score+(v.location and 20 or -30)
         elseif frame=="speech" then score=score+15
@@ -526,6 +558,8 @@ local function single(ctx,t)
 end
 
 local function object_case(frame)
+    local pf = prep_frames[frame]
+    if pf then return pf[2] end
     return frame=="dat" and "d" or frame=="gen" and "g" or frame=="ins" and "i" or "a"
 end
 
@@ -765,7 +799,8 @@ clause = function(ctx, first, last, depth, gap, inherited, inherited_label)
         and not pronouns[subject.token.word]
     for j=i,last do
         if place_particle(t,j,last) and (j==i or not preps[t[j-1].word]) or
-            (t[j].word=="to" or t[j].word=="into") and lexical_head(t[j+1]) then
+            dir_preps[t[j].word] and t[j+1] and
+            (lexical_head(t[j+1]) or articles[t[j+1].word]) then
             directional=true; break
         end
     end
@@ -872,6 +907,7 @@ clause = function(ctx, first, last, depth, gap, inherited, inherited_label)
         end
         if indirect then put(noun(ctx,indirect,"d")) end
         if frame=="toward" then put("на") end
+        if prep_frames[frame] then put(prep_frames[frame][1]) end
         local obj_case=(ex or possess) and (neg and "g" or "n") or copula and "n"
             or negative_pronouns[obj.word] and "g" or object_case(frame)
         put(noun(ctx,obj,obj_case))
@@ -923,7 +959,9 @@ clause = function(ctx, first, last, depth, gap, inherited, inherited_label)
         elseif pp or is_place(w) then
             local location, location_end=place(ctx,i,last,frame=="motion")
             local group,following=np(ctx,i+1,last)
-            if location and not (w=="at" and group and group.word=="home") then
+            if location and not (w=="at" and group and group.word=="home")
+                and not (w=="to" and frame=="content" and i+1<=last
+                    and vtoken(t[i+1]) and not t[i+1].aux) then
                 put(location)
                 i=location_end
             elseif is_place(w) then
@@ -935,8 +973,20 @@ clause = function(ctx, first, last, depth, gap, inherited, inherited_label)
                 put(sense(ctx,{token=t[i+1],tense="future"},nil,true,false))
                 i=i+2
             elseif w=="to" and i+1<=last and vtoken(t[i+1]) and not t[i+1].aux then
-                put(sense(ctx,{token=t[i+1],tense="present"},nil,true,false))
-                i=i+2
+                local inf_obj,inf_end
+                if i+2<=last then inf_obj,inf_end=tail_np(ctx,i+2,last) end
+                local inf_dir=false
+                for j=inf_obj and inf_end or i+2,math.min(last,i+6) do
+                    if place_particle(t,j,last) or
+                        dir_preps[t[j].word] and t[j+1] and
+                        (lexical_head(t[j+1]) or articles[t[j+1].word]) then
+                        inf_dir=true; break end
+                end
+                local inf_word,inf_frame=sense(ctx,{token=t[i+1],tense="present"},inf_obj,false,inf_dir)
+                put(inf_word); i=i+2
+                if inf_obj and inf_frame~="intr" and inf_frame~="motion" then
+                    put(noun(ctx,inf_obj,object_case(inf_frame))); i=inf_end
+                end
             elseif group then
                 if group.word=="home" and w=="at" then put(bare_place.home.static)
                 else
@@ -966,6 +1016,8 @@ clause = function(ctx, first, last, depth, gap, inherited, inherited_label)
                         local gnp,gend=tail_np(ctx,i,last)
                         if gnp then
                             local _,gframe=sense(ctx,{token=ving,tense="present"},gnp,false,false)
+                            if prep_frames[gframe] then put(prep_frames[gframe][1]) end
+                            if gframe=="toward" then put("на") end
                             put(noun(ctx,gnp,object_case(gframe))); i=gend
                         else put(single(ctx,t[i])); i=i+1 end
                     else put(single(ctx,t[i])); i=i+1 end

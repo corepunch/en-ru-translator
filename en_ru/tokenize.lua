@@ -30,10 +30,23 @@ function M.words(text)
     return words
 end
 
+local cyr_vowel = {}
+for _,v in ipairs({"а","е","ё","и","о","у","ы","э","ю","я"}) do cyr_vowel[v]=true end
+
 function M.format(parts)
     local out, prev = {}, ""
     for _, part in ipairs(parts) do
         if part ~= "" then
+            if #out > 0 then
+                local c1 = part:sub(1,2)
+                local c2 = part:sub(3,4)
+                if prev == "с" and (c1 == "с" or c1 == "ш" or c1 == "щ")
+                    and c2 ~= "" and not cyr_vowel[c2] then
+                    out[#out] = "со"
+                elseif prev == "в" and c1 == "в" and c2 ~= "" and not cyr_vowel[c2] then
+                    out[#out] = "во"
+                end
+            end
             if #out > 0 and not part:match("^[,.:;!?%)%]]") and part ~= "»"
                 and not prev:match("^[%(%[]$") and prev ~= "«" then
                 out[#out + 1] = " "

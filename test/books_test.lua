@@ -23,7 +23,7 @@ assert(engine.translate("She stopped, as if someone called.", options)
 
 -- Indefinite pronouns.
 check("Everyone is here.", "Все здесь.")
-check("Someone left.", "Кто-то уходил.")
+check("Someone left.", "Кто-то ушёл.")
 
 -- "until" as preposition (not conjunction) before a noun.
 check("They waited until dawn.", "Они ждали до рассвета.")
@@ -128,6 +128,38 @@ assert(engine.translate("The most dangerous path.", options)
 -- Perfective passive in NP participle.
 assert(engine.translate("A note pinned to the wall.", options)
     :find("приколот", 1, true), "NP participle uses perfective passive")
+
+-- Multi-word possessive: title + proper noun + 's.
+assert(engine.translate("Grandfather Tolliver's workshop.", options)
+    :find("дедушки", 1, true), "title+name possessive: title in genitive")
+assert(engine.translate("Grandfather Tolliver's workshop.", options)
+    :find("Толливера", 1, true), "title+name possessive: name in genitive")
+
+-- Perfective infinitive after "to" complement.
+assert(engine.translate("He tries to open the door.", options)
+    :find("открыть", 1, true), "to-infinitive prefers perfective")
+
+-- "it" with copula becomes "это", not "оно".
+check("It is not a real streetlamp.", "Это не настоящий уличный фонарь.")
+
+-- "that" as demonstrative pronoun before verb.
+assert(engine.translate("That was a mistake.", options)
+    :find("Это", 1, true), "that as demonstrative pronoun")
+
+-- Sentence-initial adverb before subject NP.
+assert(engine.translate("Only the detective knows.", options)
+    :find("Только", 1, true), "only as sentence adverb")
+
+-- Hyphenated compound adjective from verb participle.
+assert(engine.translate("A blood-stained knife lies here.", options)
+    :find("апятнанн", 1, true), "compound adj from verb passive participle")
+
+-- Title abbreviation translation (Dr., Mr., Mrs., etc.)
+check("Dr. Moriarty enters the room.", "Доктор Мориарти входит в комнату.")
+assert(engine.translate("Mr. Hudson was here.", options)
+    :find("Мистер", 1, true), "Mr. → мистер")
+assert(engine.translate("Mrs. Hudson opens the door.", options)
+    :find("Миссис", 1, true), "Mrs. → миссис")
 
 -- Adventure adapter headings.
 local function heading(en, ru)

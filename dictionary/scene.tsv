@@ -529,6 +529,21 @@ beyond	r	дальше
 pet	n	питомец
 grow	v	становиться	intr
 separate	v	отделять	obj,ot_gen
+# wave 14 — perfective infinitive pairs and sense fixes
+leave	v	уйти	intr
+odd	a	странный
+bare	a	голый
+foul	a	зловонный
+crude	a	грубый
+dim	a	тусклый
+grim	a	мрачный
+pale	a	бледный
+stale	a	затхлый
+lean	a	худой
+intact	a	целый
+visible	a	видимый
+harsh	a	резкий
+uneven	a	неровный
 # wave 13 — book scan vocabulary
 wolfsbane	n	аконит
 lockpick	n	отмычка
@@ -553,3 +568,47 @@ ashworth	n	Ашуорт
 hudson	n	Худсон
 moriarty	n	Мориарти
 lestrade	n	Лестрейд
+# wave 14 — book scan vocabulary
+repurposed	a	переделанный
+interlocking	a	сцепленный
+scarred	a	исцарапанный
+former	a	бывший
+overdrawn	a	опустошённый
+human	a	человеческий
+highly	r	весьма
+stride	n	шаг
+examination	n	осмотр
+bundle	n	свёрток
+dissection	n	вскрытие
+thousands	n	тысячи
+aconitum	n	аконит
+# hyphenated compound adjectives
+toy-sized	a	игрушечный
+fox-shaped	a	лисообразный
+human-shaped	a	человекообразный
+canvas-wrapped	a	обёрнутый
+water-damaged	a	испорченный
+half-rigged	a	полуоснащённый
+hand-drawn	a	нарисованный
+hand-carved	a	вырезанный
+three-legged	a	трёхногий
+glass-fronted	a	стеклянный
+mid-stride	r	на полушаге
+mid-knead	r	на полузамесе
+others	n	другие
+none	n	ничего
+base	n	основание
+cast	n	слепок
+plaster	n	гипс
+trade	n	ремесло
+record	n	запись
+substantial	a	внушительный
+covered	a	покрытый
+line	v	выстраиваться	intr
+myself	n	себя
+itself	n	себя
+rhythmic	a	ритмичный
+sedation	n	седация
+plaster cast	n	гипсовый слепок
+bottle-shaped	a	бутылкообразный
+medicinal-wine	a	лечебный

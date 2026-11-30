@@ -11,6 +11,10 @@ local pronouns = {
     she={"она","s","3","f"}, her={"она","s","3","f"}, it={"оно","s","3","n"},
     we={"мы","p","1","m"}, us={"мы","p","1","m"},
     they={"они","p","3","m"}, them={"они","p","3","m"},
+    someone={"кто-то","s","3","m"}, somebody={"кто-то","s","3","m"},
+    anyone={"кто-нибудь","s","3","m"}, anybody={"кто-нибудь","s","3","m"},
+    everyone={"все","p","3","m"}, everybody={"все","p","3","m"},
+    everything={"всё","s","3","n"}, anything={"что-нибудь","s","3","n"},
 }
 local possessives = {my="мой", your="твой", his="его", her="её", its="его",
     our="наш", their="их", whose="чей"}
@@ -18,11 +22,19 @@ local preps = {
     ["in"]={"в","l","a"}, into={"в","a"}, at={"в","l"}, ["on"]={"на","l","a"},
     from={"из","g"}, to={"к","d"}, ["for"]={"для","g"}, ["with"]={"с","i"},
     without={"без","g"}, behind={"за","i"}, above={"над","i"}, below={"под","i"},
-    through={"через","a"}, across={"через","a"}, by={"у","g"}, toward={"к","d"}, of={"","g"}, before={"перед","i"}, after={"после","g"},
+    through={"через","a"}, across={"через","a"}, by={"у","g"}, toward={"к","d"}, towards={"к","d"},
+    of={"","g"}, before={"перед","i"}, after={"после","g"},
     about={"о","l"}, near={"около","g"}, beside={"рядом с","i"}, under={"под","i","a"}, between={"между","i"},
+    against={"о","a"}, beneath={"под","i"}, upon={"на","l","a"}, among={"среди","g"},
+    along={"вдоль","g"}, around={"вокруг","g"}, onto={"на","a"}, within={"внутри","g"},
+    beyond={"за","i"}, past={"мимо","g"}, despite={"несмотря на","a"}, during={"во время","g"},
+    underneath={"под","i"}, ["until"]={"до","g"},
 }
-local joins = {["and"]="и", ["or"]="или", but="но", although="хотя", because="потому что",
-    when="когда", ["while"]="пока", before="прежде чем", after="после того как", ["if"]="если"}
+local joins = {["and"]="и", ["or"]="или", but="но", although="хотя", though="хотя",
+    because="потому что", since="поскольку",
+    when="когда", ["while"]="пока", before="прежде чем", after="после того как",
+    ["if"]="если", unless="если не", ["until"]="пока не", like="как",
+    ["as if"]="как будто", ["as though"]="как будто"}
 local clause_markers = {that=true, which=true, who=true, whom=true}
 local auxiliaries = {
     am={"be","present"}, is={"be","present"}, are={"be","present"},
@@ -171,6 +183,7 @@ local function np(ctx, i, last, depth)
         local coordinated=next.word=="and" and i+2<last and t[i+2].pos.a
         if not coordinated and (follows_group(next) or not(lexical_head(next) or next.pos.a)) then break end
         if t[i].pos.v and t[i].pos.v.feature=="past" and t[i].pos.n and i==start then break end
+        if #mods>0 and t[i].pos.n and vtoken(next) and next.pos.v.feature then break end
         mods[#mods + 1] = candidate(data,t[i],"a").word
         i=i+1
         if coordinated then mods[#mods+1]=false; i=i+1 end
@@ -198,11 +211,13 @@ local function np(ctx, i, last, depth)
     if head.word == "you" and ctx.formal then lemma, number = "вы", "p" end
     if english_lemma == "news" then number = "s" end
     if quantity then number = quantity == 1 and "s" or "p" end
-    if (head.word=="nothing" or head.word=="something" or head.word=="nobody") and
-        i<last and t[i+1].pos.a and not vtoken(t[i+1]) then
+    local indef_pronoun=head.word=="nothing" or head.word=="something" or head.word=="nobody"
+        or head.word=="someone" or head.word=="somebody" or head.word=="anyone" or head.word=="anybody"
+        or head.word=="everyone" or head.word=="everybody" or head.word=="everything" or head.word=="anything"
+    if indef_pronoun and i<last and t[i+1].pos.a and not vtoken(t[i+1]) then
         local a = candidate(data,t[i+1],"a")
         if a then mods.post = a.word; i = i + 1 end
-    elseif (head.word=="nothing" or head.word=="something") and i<last and t[i+1].pos.a and
+    elseif indef_pronoun and i<last and t[i+1].pos.a and not vtoken(t[i+1]) and
         (i+1==last or not lexical_head(t[i+2])) then
         mods.post=candidate(data,t[i+1],"a").word; i=i+1
     end
@@ -467,6 +482,13 @@ clause = function(ctx, first, last, depth, gap, inherited, inherited_label)
     local ex=existential~=nil
     if ex then subject,i=nil,lead+1 end
     local v,nextpos=verb(ctx,i or lead,last)
+    local deferred_pp
+    if subject and not v and not ex and not inherited and i and i<=last and preps[t[i].word] then
+        for j=i+1,math.min(last,i+8) do
+            local try_v,try_next=verb(ctx,j,last)
+            if try_v then deferred_pp=i; v,nextpos=try_v,try_next; break end
+        end
+    end
     local inverted
     if opening and (not v or not subject or t[lead] and t[lead].aux) then
         local candidate_verb, start=verb(ctx,lead,last)
@@ -559,6 +581,10 @@ clause = function(ctx, first, last, depth, gap, inherited, inherited_label)
         elseif possess and obj then put("у " .. noun(ctx,subject,"g",true))
         else put(noun(ctx,subject,"n")) end
         if rel then if not is_content then put(",") end; put(rel); put(",") end
+        if deferred_pp then
+            local pp_text=place(ctx,deferred_pp,last,false)
+            if pp_text then put(pp_text) end
+        end
     end
     local neg=v.neg or obj and (obj.neg or negative_pronouns[obj.word])
     if ex or possess and obj then
@@ -641,7 +667,12 @@ clause = function(ctx, first, last, depth, gap, inherited, inherited_label)
         local pp=preps[w]
         local linked_subject, linked_verb
         if joins[w] then linked_subject, linked_verb=np(ctx,i+1,last) end
-        if w=="right" and place(ctx,i+1,last,frame=="motion") then
+        local compound_join=w=="as" and i<last and (t[i+1].word=="if" or t[i+1].word=="though")
+            and joins["as "..t[i+1].word]
+        if compound_join then
+            if out[#out]~="," then put(",") end
+            put(compound_join); put(clause(ctx,i+2,last,depth+1)); break
+        elseif w=="right" and place(ctx,i+1,last,frame=="motion") then
             put("прямо"); i=i+1
         elseif joins[w] and (not pp or linked_subject and vtoken(t[linked_verb])) then
             if w~="and" and w~="or" and out[#out]~="," then put(",") end

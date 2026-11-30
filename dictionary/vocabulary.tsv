@@ -170,3 +170,263 @@ morning	n	утро	time
 evening	n	вечер	time
 day	n	день	time
 night	n	ночь	time
+cover	v	покрывать	obj
+cover	v	закрывать	obj
+examine	v	осматривать	obj
+examine	v	рассматривать	obj
+feel	v	чувствовать	obj
+feel	v	ощущать	obj
+lift	v	поднимать	obj
+lift	v	поднять	obj
+tower	v	возвышаться	intr
+glow	v	светиться	intr
+hum	v	гудеть	intr
+hum	v	жужжать	intr
+reveal	v	раскрывать	obj
+reveal	v	раскрыть	obj
+lock	v	запирать	obj
+lock	v	запереть	obj
+search	v	искать	obj
+search	v	обыскивать	obj
+watch	v	наблюдать	obj
+watch	v	смотреть	obj
+look	v	смотреть	intr
+look	v	выглядеть	intr
+notice	v	замечать	obj
+notice	v	заметить	obj
+hear	v	слышать	obj
+hear	v	услышать	obj
+touch	v	трогать	obj
+touch	v	прикоснуться	obj
+whisper	v	шептать	content
+whisper	v	прошептать	content
+carry	v	нести	obj
+carry	v	носить	obj
+place	v	ставить	obj
+place	v	поставить	obj
+show	v	показывать	obj
+show	v	показать	obj
+appear	v	появляться	intr
+appear	v	появиться	intr
+disappear	v	исчезать	intr
+disappear	v	исчезнуть	intr
+seem	v	казаться	content
+try	v	пытаться	content
+begin	v	начинать	content
+start	v	начинать	content
+stop	v	останавливаться	intr
+stop	v	прекращать	obj
+turn	v	поворачивать	obj
+turn	v	повернуть	obj
+enter	v	входить	motion
+enter	v	войти	motion
+rise	v	подниматься	intr
+rise	v	вставать	intr
+gather	v	собирать	obj
+gather	v	собрать	obj
+set	v	ставить	obj
+put	v	класть	obj
+put	v	положить	obj
+make	v	делать	obj
+make	v	сделать	obj
+keep	v	хранить	obj
+keep	v	держать	obj
+tell	v	рассказывать	dobj
+tell	v	сказать	dobj
+ask	v	спрашивать	obj
+ask	v	спросить	obj
+call	v	звать	obj
+call	v	позвать	obj
+need	v	нуждаться	content
+remember	v	помнить	obj
+forget	v	забывать	obj
+forget	v	забыть	obj
+wear	v	носить	obj
+form	v	образовывать	obj
+provide	v	обеспечивать	obj
+stretch	v	тянуться	intr
+tremble	v	дрожать	intr
+creak	v	скрипеть	intr
+chime	v	звонить	intr
+warm	v	согревать	obj
+grow	v	расти	intr
+grow	v	становиться	intr
+pass	v	проходить	intr
+sleep	v	спать	intr
+wake	v	просыпаться	intr
+breathe	v	дышать	intr
+dusty	a	пыльный
+grey	a	серый
+dim	a	тусклый
+ancient	a	древний
+ancient	a	старинный
+cracked	a	потрескавшийся
+broken	a	сломанный
+broken	a	разбитый
+low	a	низкий
+thin	a	тонкий
+worn	a	изношенный
+stained	a	запятнанный
+faded	a	выцветший
+silent	a	тихий
+quiet	a	тихий
+still	a	неподвижный
+huge	a	огромный
+tiny	a	крошечный
+vast	a	обширный
+wide	a	широкий
+tall	a	высокий
+heavy	a	тяжёлый
+cold	a	холодный
+warm	a	тёплый
+bright	a	яркий
+pale	a	бледный
+faint	a	слабый
+thick	a	толстый
+smooth	a	гладкий
+rough	a	грубый
+sharp	a	острый
+rusty	a	ржавый
+iron	a	железный
+copper	a	медный
+silver	a	серебряный
+golden	a	золотой
+stone	a	каменный
+glass	a	стеклянный
+leather	a	кожаный
+velvet	a	бархатный
+cosy	a	уютный
+cozy	a	уютный
+fresh	a	свежий
+strange	a	странный
+visible	a	видимый
+distant	a	далёкий
+nearby	a	ближний
+locked	a	запертый
+abandoned	a	заброшенный
+painted	a	окрашенный
+illustrated	a	иллюстрированный
+makeshift	a	самодельный
+half-finished	a	незаконченный
+frosted	a	матовый
+crumpled	a	мятый
+cluttered	a	загромождённый
+overgrown	a	заросший
+single	a	единственный
+certain	a	определённый
+full	a	полный
+ready	a	готовый
+alive	a	живой
+dead	a	мёртвый
+safe	a	безопасный
+dangerous	a	опасный
+useful	a	полезный
+enough	a	достаточный
+softly	r	тихо
+dimly	r	тускло
+quietly	r	тихо
+slowly	r	медленно
+quickly	r	быстро
+suddenly	r	вдруг
+carefully	r	осторожно
+gently	r	нежно
+urgently	r	срочно
+perhaps	r	возможно
+still	r	ещё
+almost	r	почти
+once	r	когда-то
+just	r	только что
+away	r	прочь
+nearby	r	рядом
+moonlight	n	лунный свет
+candlelight	n	свечной свет
+blanket	n	одеяло
+floor	n	пол
+wall	n	стена
+ceiling	n	потолок
+roof	n	крыша
+stair	n	ступенька
+stairs	n	лестница
+chair	n	стул
+bench	n	скамья
+shelf	n	полка
+drawer	n	ящик
+chest	n	сундук
+box	n	ящик
+pile	n	куча
+piece	n	кусок
+place	n	место
+foot	n	нога
+hand	n	рука
+finger	n	палец
+head	n	голова
+face	n	лицо
+voice	n	голос
+step	n	шаг
+way	n	путь
+end	n	конец
+edge	n	край
+page	n	страница
+name	n	имя
+number	n	число
+thing	n	вещь
+something	n	что-то
+someone	n	кто-то
+year	n	год
+hour	n	час
+minute	n	минута
+moment	n	мгновение
+dawn	n	рассвет
+dusk	n	сумерки
+sky	n	небо
+moon	n	луна
+star	n	звезда
+snow	n	снег
+rain	n	дождь
+wind	n	ветер
+ice	n	лёд
+fog	n	туман
+smoke	n	дым
+fire	n	огонь
+flame	n	пламя
+candle	n	свеча
+light	n	свет
+air	n	воздух
+dust	n	пыль
+cobweb	n	паутина
+crack	n	трещина
+scratch	n	царапина
+mark	n	след
+sign	n	знак
+trail	n	след
+gate	n	ворота
+lock	n	замок
+key	n	ключ
+chain	n	цепь
+hook	n	крючок
+nail	n	гвоздь
+wire	n	проволока
+cloth	n	ткань
+rag	n	тряпка
+thread	n	нить
+needle	n	игла
+paint	n	краска
+ink	n	чернила
+paper	n	бумага
+note	n	записка
+map	n	карта
+picture	n	картина
+toy	n	игрушка
+doll	n	кукла
+clock	n	часы
+music	n	музыка
+silence	n	тишина
+sound	n	звук
+noise	n	шум
+smell	n	запах
+taste	n	вкус
+warmth	n	тепло
+darkness	n	темнота
+shadow	n	тень
+stillness	n	тишина
+blood	n	кровь

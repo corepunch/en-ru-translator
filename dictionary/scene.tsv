@@ -93,3 +93,123 @@ coil	n	моток
 quantity	n	количество
 battery-powered	a	батарейный
 brass	a	латунный
+# wondertown
+rag	a	тряпичный
+lit	a	освещённый
+workshop	n	мастерская
+workbench	n	верстак
+countertop	n	столешница
+loft	n	чердак
+alley	n	переулок
+den	n	логово
+broom	n	метла
+varnish	n	лак
+sailboat	n	парусник
+nutcracker	n	щелкунчик
+cuckoo	a	кукушечный
+rafter	n	стропило
+crate	n	ящик
+apprentice	n	подмастерье
+gnome	n	гном
+fox	n	лис
+toymaker	n	мастер		игрушечных дел
+tin	a	жестяной
+porcelain	a	фарцетовый
+wool	a	шерстяной
+woollen	a	шерстяной
+frosted	a	морозный
+snowy	a	заснеженный
+# blackwood-horror
+sanitarium	n	санаторий
+asylum	n	психиатрическая больница
+restraint	n	ремень
+gouge	n	выемка
+straitjacket	n	рубашка		смирительная
+gurney	n	каталка
+scalpel	n	скальпель
+syringe	n	шприц
+cell	n	камера
+padded	a	мягкий
+corridor	n	коридор
+morgue	n	морг
+boiler	n	котёл
+# limehouse-killings
+manor	n	поместье
+parlour	n	гостиная
+parlor	n	гостиная
+study	n	кабинет
+library	n	библиотека
+fireplace	n	камин
+mantle	n	каминная полка
+ledger	n	бухгалтерская книга
+cipher	n	шифр
+magnifying	a	увеличительный
+detective	n	детектив
+inspector	n	инспектор
+constable	n	констебль
+suspect	n	подозреваемый
+clue	n	улика
+evidence	n	улика
+alibi	n	алиби
+murder	n	убийство
+wound	n	рана
+victim	n	жертва
+witness	n	свидетель
+motive	n	мотив
+gaslight	n	газовый фонарь
+telegram	n	телеграмма
+mahogany	a	красного дерева
+velvet	a	бархатный
+# shared adventure verbs
+drape	v	свисать	intr
+peer	v	вглядываться	intr
+crouch	v	сжиматься	intr
+scatter	v	разбрасывать	obj
+pile	v	складывать	obj
+lean	v	опираться	intr
+prop	v	подпирать	obj
+wedge	v	заклинивать	obj
+pry	v	вскрывать	obj
+insert	v	вставлять	obj
+wind	v	заводить	obj
+# shared IF adjectives
+expectant	a	выжидающий
+cosy	a	уютный
+cozy	a	уютный
+crumpled	a	мятый
+rusty	a	ржавый
+frosted	a	матовый
+painted	a	раскрашенный
+illustrated	a	иллюстрированный
+makeshift	a	самодельный
+half-finished	a	незаконченный
+silent	a	тихий
+dusty	a	пыльный
+# shared IF nouns
+oil can	n	маслёнка
+oil	n	масло
+footprint	n	след
+curtain	n	занавеска
+rafters	n	стропила
+horizon	n	горизонт
+nest	n	гнездо
+paw	n	лапа
+ear	n	ухо
+button	n	пуговица
+route	n	маршрут
+display	n	витрина
+plain	n	равнина
+landscape	n	ландшафт
+plaything	n	игрушка
+pile	n	ворох
+dawn	n	рассвет
+dusk	n	сумерки
+# shared IF verbs
+shift	v	двигаться	intr
+soften	v	смягчать	obj
+creep	v	пробираться	motion
+creep	v	красться	motion
+square	n	площадь
+heart	n	сердце
+top	n	вершина
+yard	n	двор

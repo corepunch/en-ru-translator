@@ -62,6 +62,12 @@ assert(engine.translate("Ashworth sits here.", options)
 assert(engine.translate("A key hook hangs near the door.", options)
     :find("ключа", 1, true), "compound N+N becomes genitive")
 
+-- Passive voice with perfective short participles.
+check("The door is locked.", "Дверь заперта.")
+check("A note is pinned to the wall.", "Записка приколота к стене.")
+check("The room was filled with smoke.", "Комната была наполнена дымом.")
+check("The ground is covered with snow.", "Земля покрыта снегом.")
+
 -- Adventure adapter headings.
 local function heading(en, ru)
     local got = locale.heading(en)

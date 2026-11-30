@@ -997,3 +997,109 @@ largely	r	в основном
 briefly	r	кратко
 hastily	r	поспешно
 idly	r	праздно
+# wave 9 — IF prose sense fixes and vocabulary
+filter	v	проникать	motion
+filter	v	фильтровать	obj
+dance	v	танцевать	intr
+dance	v	плясать	intr
+secure	v	запирать	obj
+padlock	n	замок
+moisture	n	влага
+thick	a	густой
+dense	a	плотный
+moist	a	влажный
+damp	a	влажный
+steep	a	крутой
+uneven	a	неровный
+wretched	a	жалкий
+sinister	a	зловещий
+ominous	a	зловещий
+haunting	a	навязчивый
+lingering	a	затяжной
+unmistakable	a	безошибочный
+overwhelming	a	подавляющий
+overwhelming	a	невыносимый
+# wave 9 nouns
+corridor	n	коридор
+hallway	n	коридор
+threshold	n	порог
+remnant	n	остаток
+substance	n	вещество
+odor	n	запах
+odour	n	запах
+breeze	n	бриз
+gust	n	порыв
+stain	n	пятно
+scratch	n	царапина
+dent	n	вмятина
+notch	n	зарубка
+slot	n	щель
+gap	n	щель
+recess	n	ниша
+niche	n	ниша
+# wave 9 verbs
+peer	v	вглядываться	intr
+squint	v	щуриться	intr
+grope	v	шарить	intr
+fumble	v	нащупывать	obj
+stumble	v	спотыкаться	intr
+stagger	v	шататься	intr
+limp	v	хромать	intr
+crouch	v	присесть	intr
+kneel	v	встать на колени	intr
+shiver	v	дрожать	intr
+gasp	v	задыхаться	intr
+choke	v	задыхаться	intr
+cough	v	кашлять	intr
+spit	v	плевать	intr
+bleed	v	кровоточить	intr
+heal	v	исцелять	obj
+mend	v	чинить	obj
+patch	v	заплатать	obj
+barricade	v	забаррикадировать	obj
+nail	v	заколачивать	obj
+wedge	v	заклинивать	obj
+pry	v	вскрывать	obj
+uncover	v	обнаруживать	obj
+expose	v	обнажать	obj
+detect	v	обнаруживать	obj
+inspect	v	осматривать	obj
+scan	v	осматривать	obj
+devour	v	пожирать	obj
+consume	v	поглощать	obj
+engulf	v	поглощать	obj
+penetrate	v	проникать	motion
+seep	v	просачиваться	motion
+ooze	v	сочиться	intr
+drip	v	капать	intr
+trickle	v	сочиться	intr
+splash	v	плескать	intr
+spray	v	распылять	obj
+# wave 9 adverbs
+barely	r	едва
+vaguely	r	смутно
+harshly	r	резко
+bitterly	r	горько
+grimly	r	мрачно
+silently	r	безмолвно
+relentlessly	r	неумолимо
+abruptly	r	резко
+lazily	r	лениво
+# wave 9 passive-supporting verbs
+pin	v	приколоть	obj
+pin	v	прикрепить	obj
+hide	v	прятать	obj
+hide	v	спрятать	obj
+hide	v	прятаться	intr
+stain	v	запятнать	obj
+cover	v	покрыть	obj
+fill	v	наполнить	obj
+lock	v	запереть	obj
+scatter	v	рассыпать	obj
+attach	v	прикрепить	obj
+bury	v	похоронить	obj
+bury	v	хоронить	obj
+abandon	v	бросить	obj
+abandon	v	покинуть	obj
+shatter	v	разбить	obj
+stain	v	испачкать	obj

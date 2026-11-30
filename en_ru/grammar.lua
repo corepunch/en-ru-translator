@@ -549,7 +549,8 @@ local function sense(ctx, v, obj, gap, direction)
         elseif flags:sub(3,3)=="t" then score=score+(has_obj and 5 or -3) end
         if limit and limit~="" then score=score+(obj and obj.word==limit and 35 or -40) end
         if (v.tense=="past" or v.tense=="future") and flags:sub(4,4)=="f" then score=score+2 end
-        if v.passive and flags:sub(4,4)=="f" then score=score+5
+        if v.passive and flags:sub(4,4)=="f" then score=score+20
+        elseif v.passive and flags:sub(4,4)~="f" then score=score-10
         elseif v.tense=="present" and flags:sub(4,4)=="f" then score=score-5 end
         score=score-index*0.001
         if not max or score>max then best,max=item,score end

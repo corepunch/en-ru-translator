@@ -947,6 +947,28 @@ clause = function(ctx, first, last, depth, gap, inherited, inherited_label)
             end
         elseif t[i].raw=="," and i<last and vtoken(t[i+1]) and t[i+1].pos.v.feature=="ing"
             and subject then
+            local ving=t[i+1]
+            local vsense=candidate(data,ving,"v")
+            local gerund=vsense and lex.gerund(data,vsense.word)
+            if gerund then
+                put(","); i=i+2
+                if v and v.neg then put("не") end
+                put(gerund)
+                while i<=last do
+                    if preps[t[i].word] or is_place(t[i].word) then
+                        local loc,loc_end=place(ctx,i,last,false)
+                        if loc then put(loc); i=loc_end else put(single(ctx,t[i])); i=i+1 end
+                    elseif lexical_head(t[i]) or articles[t[i].word] or possessives[t[i].word]
+                        or (t[i].pos.a and not t[i].pos.r and lexical_head(t[i+1])) then
+                        local gnp,gend=tail_np(ctx,i,last)
+                        if gnp then
+                            local _,gframe=sense(ctx,{token=ving,tense="present"},gnp,false,false)
+                            put(noun(ctx,gnp,object_case(gframe))); i=gend
+                        else put(single(ctx,t[i])); i=i+1 end
+                    else put(single(ctx,t[i])); i=i+1 end
+                end
+                break
+            end
             put(","); put(clause(ctx,i+1,last,depth+1,nil,subject,"")); break
         elseif t[i].raw=="," and i+1<last and possessives[t[i+1].word] then
             put(","); i=i+1

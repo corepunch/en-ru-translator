@@ -196,7 +196,7 @@ function M.gerund(data, lemma)
     if not p then return nil end
     local explicit = variant(p, lemma, "g")
     if explicit then return explicit end
-    local pp3 = variant(p, lemma, "pp3")
+    local pp3 = variant(p, lemma, "pp3") or variant(p, lemma, "fp3")
     if not pp3 then return nil end
     local refl, stem
     if pp3:sub(-4) == "ся" then refl = true; stem = pp3:sub(1, -5) else stem = pp3 end
@@ -208,7 +208,8 @@ function M.gerund(data, lemma)
     end
     if not base then return nil end
     local last2 = base:sub(-2)
-    local suffix = conj2 and (last2=="ш" or last2=="ж" or last2=="щ" or last2=="ч") and "а" or "я"
+    local sibilant = last2=="ш" or last2=="ж" or last2=="щ" or last2=="ч"
+    local suffix = sibilant and "а" or "я"
     return base .. suffix .. (refl and "сь" or "")
 end
 

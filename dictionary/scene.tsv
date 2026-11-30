@@ -436,3 +436,34 @@ expire	v	умирать	intr
 inject	v	вводить	obj
 restrain	v	удерживать	obj
 sedate	v	усыплять	obj
+# compound nouns (wave 3)
+study door	n	дверь		кабинетная
+study key	n	ключ		кабинетный
+stone path	n	каменная тропинка
+iron lock	n	железный замок
+coal bin	n	угольный бункер
+filing cabinet	n	шкаф		картотечный
+patient record	n	медицинская карта
+toy horse	n	игрушечная лошадка
+doll arm	n	рука		кукольная
+# additional verbs
+refuse	v	отказываться	intr
+refuse	v	отказывать	obj
+stain	v	пачкать	obj
+seep	v	просачиваться	motion
+glint	v	блестеть	intr
+rattle	v	греметь	intr
+flicker	v	мерцать	intr
+rustle	v	шелестеть	intr
+crack	v	трещать	intr
+crack	v	ломать	obj
+slam	v	захлопнуть	obj
+# adjective overrides
+awake	a	бодрствующий
+restrained	a	связанный
+secured	a	закреплённый
+unlit	a	неосвещённый
+ornate	a	витиеватый
+moldering	a	прелый
+suffocating	a	удушающий
+surgical	a	хирургический

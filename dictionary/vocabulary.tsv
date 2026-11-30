@@ -140,6 +140,7 @@ her	a	её
 its	a	его
 their	a	их
 one	a	один
+one	n	один
 figure	n	рисунок
 fig	n	рисунок
 require	v	требовать	obj
@@ -507,3 +508,82 @@ ground	n	земля
 surface	n	поверхность
 enough	r	достаточно
 quite	r	довольно
+fear	n	страх
+anger	n	гнев
+pain	n	боль
+joy	n	радость
+doubt	n	сомнение
+secret	n	секрет
+truth	n	правда
+memory	n	воспоминание
+dream	n	сон
+death	n	смерть
+life	n	жизнь
+refuse	v	отказываться	content
+remain	v	оставаться	intr
+continue	v	продолжать	content
+force	v	заставлять	obj
+allow	v	позволять	obj
+prevent	v	предотвращать	obj
+follow	v	следовать	dat
+follow	v	следить	obj
+push	v	толкать	obj
+pull	v	тянуть	obj
+throw	v	бросать	obj
+catch	v	ловить	obj
+hold	v	держать	obj
+grab	v	схватить	obj
+hit	v	ударить	obj
+cut	v	резать	obj
+break	v	ломать	obj
+break	v	сломать	obj
+fix	v	ремонтировать	obj
+fix	v	починить	obj
+move	v	двигаться	intr
+move	v	двигать	obj
+recognize	v	узнавать	obj
+become	v	становиться	intr
+fall asleep	v	засыпать	intr
+fall asleep	v	уснуть	intr
+grow old	v	стареть	intr
+die	v	умирать	intr
+kill	v	убивать	obj
+burn	v	гореть	intr
+burn	v	жечь	obj
+contain	v	содержать	obj
+belong	v	принадлежать	dat
+beneath	r	внизу
+above	r	наверху
+barely	r	едва
+merely	r	лишь
+apparently	r	видимо
+certainly	r	конечно
+clearly	r	явно
+directly	r	прямо
+immediately	r	немедленно
+eventually	r	в конце концов
+completely	r	полностью
+entirely	r	полностью
+simply	r	просто
+easily	r	легко
+heavily	r	тяжело
+tight	a	тесный
+loose	a	свободный
+dry	a	сухой
+wet	a	мокрый
+clean	a	чистый
+dirty	a	грязный
+simple	a	простой
+difficult	a	трудный
+easy	a	лёгкий
+hard	a	твёрдый
+familiar	a	знакомый
+unknown	a	неизвестный
+obvious	a	очевидный
+afraid	a	испуганный
+angry	a	злой
+tired	a	усталый
+sick	a	больной
+free	a	свободный
+rich	a	богатый
+poor	a	бедный

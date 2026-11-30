@@ -37,6 +37,7 @@ local preps = {
 }
 local joins = {["and"]="и", ["or"]="или", but="но", although="хотя", though="хотя",
     because="потому что", since="поскольку",
+    than="чем",
     when="когда", ["while"]="пока", before="прежде чем", after="после того как",
     ["if"]="если", unless="если не", ["until"]="пока не", like="как",
     ["as if"]="как будто", ["as though"]="как будто"}
@@ -233,6 +234,8 @@ local function np(ctx, i, last, depth)
         if not coordinated and (follows_group(next) or not(lexical_head(next) or next.pos.a)) then break end
         if t[i].pos.v and t[i].pos.v.feature=="past" and t[i].pos.n and i==start then break end
         if #mods>0 and t[i].pos.n and vtoken(next) and next.pos.v.feature then break end
+        local n_sense=candidate(data,t[i],"n")
+        if n_sense and n_sense.authored and not candidate(data,t[i],"a").authored then break end
         mods[#mods + 1] = candidate(data,t[i],"a").word
         i=i+1
         if coordinated then mods[#mods+1]=false; i=i+1 end

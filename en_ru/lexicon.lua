@@ -139,7 +139,7 @@ function M.english(data, word, pos)
     if pos == "v" or pos == "n" then
         local feature = pos == "n" and "p" or "present"
         local root = find(word:match("^(.+)ies$"), "y") or
-            find(word:match("^(.+)s$"), "") or find(word:match("^(.+)es$"), "")
+            find(word:match("^(..+)s$"), "") or find(word:match("^(..+)es$"), "")
         if root then return root, feature end
     end
 end

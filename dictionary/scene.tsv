@@ -480,3 +480,16 @@ dining table	n	обеденный стол
 gas lamp	n	газовый фонарь
 gas light	n	газовое освещение
 lock pick	n	отмычка
+# wave 10 — bulk-lex sense overrides
+figure	n	фигура
+earth	n	земля
+feel	v	чувствовать	intr
+taste	v	пробовать	obj
+plaque	n	табличка
+bookshelf	n	книжная полка
+bookshelves	n	книжные полки
+hall	n	зал
+corroded	a	изъеденный
+leather-bound	a	кожаный
+half-buried	a	полузасыпанный
+motionless	a	неподвижный

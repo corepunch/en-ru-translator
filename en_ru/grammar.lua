@@ -55,6 +55,11 @@ local modals = {can="мочь", must="должен", should="следует", ma
 local contractions = {["i'm"]={"i","am"}, ["you're"]={"you","are"}, ["he's"]={"he","is"},
     ["she's"]={"she","is"}, ["it's"]={"it","is"}, ["there's"]={"there","is"}, ["we're"]={"we","are"}, ["they're"]={"they","are"},
     ["won't"]={"will","not"}, ["can't"]={"can","not"}, ["shan't"]={"shall","not"}}
+local linking_verbs = {
+    look=true, seem=true, appear=true, feel=true, smell=true,
+    taste=true, sound=true, grow=true, become=true, remain=true,
+    turn=true, stay=true, prove=true, stand=true, hang=true, sit=true,
+}
 local bare_place = {
     home={static="дома", toward="домой"}, here={static="здесь", toward="сюда"},
     there={static="там", toward="туда"}, inside={static="внутри", toward="внутрь"},
@@ -257,7 +262,9 @@ local function np(ctx, i, last, depth)
         local coordinated=next.word=="and" and i+2<last and t[i+2].pos.a
         if not coordinated and (follows_group(next) or not(lexical_head(next) or next.pos.a)) then break end
         if t[i].pos.v and t[i].pos.v.feature=="past" and t[i].pos.n and i==start then break end
-        if #mods>0 and t[i].pos.n and vtoken(next) and next.pos.v.feature then break end
+        if t[i].pos.n and vtoken(next)
+            and (next.pos.v.feature and #mods>0
+                 or (i+2<=last and articles[t[i+2].word])) then break end
         local n_sense=candidate(data,t[i],"n")
         if n_sense and n_sense.authored and not candidate(data,t[i],"a").authored then break end
         mods[#mods + 1] = candidate(data,t[i],"a").word
@@ -594,10 +601,13 @@ local function subject_relative(ctx, head, i, last, depth)
     local start=explicit and i+1 or i
     local reading=vtoken(t[start])
     if not reading or not explicit and reading.feature~="ing" then return nil,i end
-    local v=verb(ctx,start,last)
-    if not v then return nil,i end
-    local stop=start+1
-    while stop<=last and not joins[t[stop].word] and t[stop].raw~="," do stop=stop+1 end
+    local _,v_end=verb(ctx,start,last)
+    if not v_end then return nil,i end
+    local stop=v_end
+    while stop<=last and not joins[t[stop].word] and t[stop].raw~="," do
+        if vtoken(t[stop]) then break end
+        stop=stop+1
+    end
     local pron=lex.adjective(ctx.data,"который",head.num,head.gender,"n",head.animate)
     return clause(ctx,start,stop-1,depth+1,nil,head,pron),stop
 end
@@ -671,6 +681,21 @@ clause = function(ctx, first, last, depth, gap, inherited, inherited_label)
     local rel, is_content
     if subject and i and i<last and not vtoken(t[i]) then
         local part,post,content=relative(ctx,subject,i,last)
+        if not part then part,post=subject_relative(ctx,subject,i,last,depth or 0) end
+        if not part and t[i].word=="where" then
+            local w_subj,w_after=np(ctx,i+1,last)
+            local w_vs=w_subj and w_after or i+1
+            local _,w_ve=verb(ctx,w_vs,last)
+            if w_ve then
+                local stop=w_ve
+                while stop<=last and not joins[t[stop].word] and t[stop].raw~="," do
+                    if vtoken(t[stop]) then break end
+                    stop=stop+1
+                end
+                part="где "..clause(ctx,i+1,stop-1,(depth or 0)+1)
+                post=stop
+            end
+        end
         if part then rel,i,is_content=part,post,content end
     end
     local existential, ex_end
@@ -818,7 +843,8 @@ clause = function(ctx, first, last, depth, gap, inherited, inherited_label)
     if not obj and not content_start and t[i] and t[i].word=="of" then
         obj,after=tail_np(ctx,i+1,last)
     end
-    if obj and copula and obj.token and obj.token.pos.a and not obj.child then obj=nil end
+    local linking = copula or linking_verbs[v.root]
+    if obj and linking and obj.token and obj.token.pos.a and not obj.child then obj=nil end
     if obj and t[i].word=="nothing" and not copula then v.neg=true end
     local directional=false
     v.location=(opening~=nil or place(ctx,i,last,false)~=nil) and subject and subject.animate=="-"

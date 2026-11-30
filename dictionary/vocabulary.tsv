@@ -627,8 +627,11 @@ shaving	n	стружка
 tool	n	инструмент
 treasure	n	сокровище
 cling	v	цепляться	intr
+drift	v	плыть	motion
+drift	v	дрейфовать	intr
 drift	v	заносить	intr
 dominate	v	господствовать	v_loc
+dominate	v	занимать	obj
 permeate	v	пронизывать	obj
 separate	v	отделять	obj
 interrupt	v	прерывать	obj
@@ -800,6 +803,8 @@ crypt	n	склеп
 vault	n	свод
 pillar	n	столб
 column	n	колонна
+trophy	n	трофей
+mist	n	туман
 # wave 6 adjectives
 dining	a	обеденный
 crystal	a	хрустальный
@@ -994,6 +999,9 @@ coat	v	покрывать	obj
 smear	v	размазывать	obj
 extend	v	простираться	intr
 extend	v	протягивать	obj
+evaporate	v	испаряться	intr
+deteriorate	v	разрушаться	intr
+deteriorate	v	ухудшаться	intr
 partly	r	частично
 largely	r	в основном
 briefly	r	кратко

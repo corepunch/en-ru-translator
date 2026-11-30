@@ -72,6 +72,24 @@ check("The ground is covered with snow.", "Земля покрыта снего�
 check("Curtains hang motionless.", "Занавески висят неподвижно.")
 check("Papers are scattered everywhere.", "Бумаги разбросаны повсюду.")
 
+-- Subject-relative clauses (who/that + verb).
+assert(engine.translate("The man who lives here sits by the fire.", options)
+    :find("который живёт", 1, true), "who-relative clause")
+assert(engine.translate("A door that leads north opens slowly.", options)
+    :find("которая ведёт", 1, true), "that-relative clause")
+
+-- Where-relative clauses.
+assert(engine.translate("The place where he died was dark.", options)
+    :find("где он", 1, true), "where-relative clause")
+
+-- Linking verb adjective complement.
+assert(engine.translate("She looked pale.", options)
+    :find("бледн", 1, true), "linking verb + adjective")
+
+-- Coordinated NP subject before verb.
+check("Papers and broken glass cover the floor.",
+    "Бумаги и сломанное стекло покрывают пол.")
+
 -- Adventure adapter headings.
 local function heading(en, ru)
     local got = locale.heading(en)

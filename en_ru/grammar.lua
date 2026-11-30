@@ -287,6 +287,9 @@ local function np(ctx, i, last, depth)
         else mods[#mods+1]=authored_modifier end
     end
     local par = lex.paradigm(data, lemma,"n")
+    if not par and lemma:find(" ",1,true) then
+        par = lex.paradigm(data, lemma:match("[^ ]+$"), "n")
+    end
     local english_lemma = head.pos.n and head.pos.n.root or head.word
     number = p and p[2] or head.pos.n and head.pos.n.feature or "s"
     if par and par.variants:match("^p") and not par.variants:match("s[ngdail]") then number="p" end

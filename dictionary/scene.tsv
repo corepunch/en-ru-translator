@@ -259,7 +259,7 @@ tin soldier	n	оловянный солдатик
 tool bench	n	верстак
 shop window	n	витрина
 scrap cart	n	тележка
-iron gate	n	железные ворота
+iron gate	n	ворота		железный
 loft ladder	n	чердачная лестница
 # shared IF nouns
 back	n	спина
@@ -423,7 +423,7 @@ investigation	n	расследование
 interrogation	n	допрос
 accusation	n	обвинение
 confession	n	признание
-fingerprint	n	отпечаток		пальцев
+fingerprint	n	отпечаток пальцев
 suspicion	n	подозрение
 testimony	n	показание
 # blackwood-horror additions
@@ -467,3 +467,13 @@ ornate	a	витиеватый
 moldering	a	прелый
 suffocating	a	удушающий
 surgical	a	хирургический
+# compound nouns (scene batch)
+river fog	n	речной туман
+chalk outline	n	меловой контур
+bed frame	n	каркас		кроватный
+workshop key	n	ключ мастерской
+dining room	n	столовая
+dining table	n	обеденный стол
+gas lamp	n	газовый фонарь
+gas light	n	газовое освещение
+lock pick	n	отмычка

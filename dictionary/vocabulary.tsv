@@ -633,7 +633,7 @@ cast	v	отбрасывать	obj
 cast	v	бросать	obj
 mount	v	устанавливать	obj
 etch	v	гравировать	obj
-read	v	гласить	content
+read	v	гласить	content.sign
 match	v	совпадать	intr
 match	v	подходить	dat
 cloud	v	затуманивать	obj
@@ -846,4 +846,32 @@ loosely	r	свободно
 everywhere	r	повсюду
 nowhere	r	нигде
 otherwise	r	иначе
+# scene batch nouns
+river	n	река
+chalk	n	мел
+contour	n	контур
+drawers	n	ящики
+padding	n	обивка
+cast	n	слепок
+pick	n	отмычка
+leaf	n	лист
+branch	n	ветвь
+# scene batch adjectives
+tarnished	a	потускневший
+dulled	a	затуплённый
+# scene batch verbs
+howl	v	выть	intr
+curl	v	виться	intr
+scatter	v	разбрасывать	obj
+crouch	v	приседать	intr
+stalk	v	преследовать	obj
+line	v	тянуться	intr
 particularly	r	особенно
+# wave 7 vocabulary
+draft	n	сквозняк
+steam	n	пар
+whir	v	жужжать	intr
+plate	n	тарелка
+blow	v	дуть	intr
+stream	n	ручей
+appear	v	казаться	content

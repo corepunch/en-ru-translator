@@ -338,6 +338,19 @@ once	r	когда-то
 just	r	только что
 away	r	прочь
 nearby	r	рядом
+proudly	r	гордо
+steadily	r	равномерно
+warmly	r	тепло
+faintly	r	слабо
+perfectly	r	идеально
+smoothly	r	гладко
+twice	r	дважды
+rather	r	довольно
+properly	r	правильно
+truly	r	по-настоящему
+wide	r	широко
+deeply	r	глубоко
+warily	r	настороженно
 moonlight	n	лунный свет
 candlelight	n	свечной свет
 blanket	n	одеяло
@@ -430,3 +443,23 @@ darkness	n	темнота
 shadow	n	тень
 stillness	n	тишина
 blood	n	кровь
+now	r	сейчас
+very	r	очень
+also	r	тоже
+even	r	даже
+too	r	слишком
+too	r	тоже
+much	r	много
+more	r	больше
+only	r	только
+so	r	так
+little	a	маленький
+first	a	первый
+last	a	последний
+next	a	следующий
+other	a	другой
+another	a	другой
+please	r	пожалуйста
+alone	r	в одиночестве
+ago	r	назад
+finally	r	наконец

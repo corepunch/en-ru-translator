@@ -93,6 +93,13 @@ coil	n	моток
 quantity	n	количество
 battery-powered	a	батарейный
 brass	a	латунный
+# wondertown characters (transliterated proper nouns)
+pip	n	Пип
+nutmeg	n	Натмег
+bertrand	n	Бертранд
+marzipan	n	Марципан
+tolliver	n	Толливер
+wrenfold	n	Ренфолд
 # wondertown
 rag	a	тряпичный
 lit	a	освещённый
@@ -161,6 +168,42 @@ telegram	n	телеграмма
 mahogany	a	красного дерева
 velvet	a	бархатный
 # shared adventure verbs
+tick	v	тикать	intr
+click	v	щёлкать	intr
+snap	v	щёлкать	intr
+snap	v	захлопнуть	obj
+emerge	v	выходить	motion
+emerge	v	появляться	intr
+slip	v	проскальзывать	motion
+swing	v	качаться	intr
+shudder	v	содрогаться	intr
+fade	v	угасать	intr
+fade	v	блёкнуть	intr
+flow	v	течь	intr
+stream	v	течь	intr
+climb	v	лезть	motion
+climb	v	карабкаться	motion
+reach	v	доставать	obj
+reach	v	достигать	obj
+fill	v	наполнять	obj
+loosen	v	ослаблять	obj
+loosen	v	ослабнуть	intr
+hook	v	зацеплять	obj
+slow	v	замедлять	obj
+slow	v	замедляться	intr
+beat	v	биться	intr
+beat	v	бить	obj
+oil	v	смазывать	obj
+fit	v	подходить	intr
+rest	v	лежать	locative
+rest	v	покоиться	intr
+sound	v	звучать	intr
+build	v	строить	obj
+destroy	v	разрушать	obj
+rescue	v	спасать	obj
+pad	v	ступать	motion
+improvise	v	импровизировать	intr
+interact	v	взаимодействовать	intr
 drape	v	свисать	intr
 peer	v	вглядываться	intr
 crouch	v	сжиматься	intr
@@ -173,6 +216,25 @@ pry	v	вскрывать	obj
 insert	v	вставлять	obj
 wind	v	заводить	obj
 # shared IF adjectives
+operational	a	рабочий
+folding	a	раскладной
+stacked	a	сложенный
+patchy	a	пятнистый
+ridiculous	a	нелепый
+sturdy	a	крепкий
+precious	a	ценный
+sweet	a	сладкий
+sad	a	грустный
+smart	a	умный
+hostile	a	враждебный
+proper	a	настоящий
+clear	a	свободный
+clear	a	чистый
+enormous	a	гигантский
+satisfying	a	удовлетворительный
+lifting	a	подъёмный
+winding	a	заводной
+mechanical	a	механический
 expectant	a	выжидающий
 cosy	a	уютный
 cozy	a	уютный
@@ -185,7 +247,57 @@ makeshift	a	самодельный
 half-finished	a	незаконченный
 silent	a	тихий
 dusty	a	пыльный
+# compound nouns (game-specific)
+fox toy	n	игрушечный лис
+toy candle	n	игрушечная свеча
+toy sailboat	n	игрушечный парусник
+repair book	n	книга		ремонтная
+clock tower	n	часовая башня
+music box	n	музыкальная шкатулка
+doll head	n	голова		кукольная
+tin soldier	n	оловянный солдатик
+tool bench	n	верстак
+shop window	n	витрина
+scrap cart	n	тележка
+iron gate	n	железные ворота
+loft ladder	n	чердачная лестница
 # shared IF nouns
+back	n	спина
+ladder	n	лестница
+strength	n	сила
+power	n	сила
+journey	n	путешествие
+gear	n	шестерёнка
+mechanism	n	механизм
+wheel	n	колесо
+shoulder	n	плечо
+heel	n	пятка
+joint	n	шарнир
+crank	n	рукоятка
+keyhole	n	замочная скважина
+chamber	n	зал
+tune	n	мелодия
+lullaby	n	колыбельная
+grandfather	n	дедушка
+brigade	n	бригада
+pose	n	поза
+trust	n	доверие
+kindness	n	доброта
+compassion	n	сострадание
+bayonet	n	штык
+scrap	n	лом
+bed	n	ложе
+cart	n	тележка
+track	n	рельс
+bird	n	птица
+soldier	n	солдат
+reckoning	n	расчёт
+socket	n	гнездо
+service	n	служба
+click	n	щелчок
+melody	n	мелодия
+latch	n	защёлка
+staircase	n	лестница
 oil can	n	маслёнка
 oil	n	масло
 footprint	n	след
@@ -213,3 +325,81 @@ square	n	площадь
 heart	n	сердце
 top	n	вершина
 yard	n	двор
+# adjective overrides for IF prose
+frozen	a	застывший
+close	a	близкий
+wound	a	заведённый
+alert	a	настороженный
+rusted	a	ржавый
+shut	a	закрытый
+asleep	a	сонный
+broad	a	широкий
+coarse	a	грубый
+soft	a	мягкий
+# additional IF nouns
+plane	n	рубанок
+midnight	n	полночь
+street	n	улица
+rooftop	n	крыша
+cover	n	крышка
+lamp	n	лампа
+lamp	n	фонарь
+door	n	дверь
+neck	n	шея
+jaw	n	челюсть
+eye	n	глаз
+tongue	n	язык
+tooth	n	зуб
+teeth	n	зубы
+paw	n	лапа
+cobweb	n	паутина
+moonlight	n	лунный свет
+# additional IF verbs
+glow	v	светиться	intr
+twitch	v	дёргаться	intr
+snap	v	защёлкнуть	obj
+creak	v	скрипеть	intr
+hum	v	гудеть	intr
+warm	v	согревать	obj
+gather	v	собирать	obj
+spread	v	расстилаться	intr
+spread	v	расстилать	obj
+curl	v	сворачиваться	intr
+curl	v	свернуться	intr
+tremble	v	дрожать	intr
+chime	v	звонить	intr
+balance	v	балансировать	intr
+balance	v	балансировать	obj
+block	v	преграждать	obj
+buy	v	покупать	obj
+wound	v	заводить	obj
+# compound nouns
+workbench top	n	верстак
+button eye	n	пуговичный глаз
+chair seat	n	сиденье
+winding key	n	заводной ключ
+winding mechanism	n	заводной механизм
+scrap-yard	n	свалка
+storage loft	n	чердак		складской
+toy display	n	витрина		игрушечная
+paper workshop	n	бумажная мастерская
+brass wheel	n	латунное колесо
+brass key	n	латунный ключ
+rag doll	n	тряпичная кукла
+scrap-metal	a	металлоломный
+farthest	a	дальний
+mismatched	a	разных
+grey	a	серый
+sway	v	раскачиваться	intr
+crumble	v	рассыпаться	intr
+wrap	v	обёртывать	obj
+stir	v	шевелиться	intr
+huddle	v	жаться	intr
+press	v	прижиматься	intr
+press	v	нажимать	obj
+stare	v	уставиться	intr
+wane	v	угасать	intr
+approach	v	приближаться	motion
+disable	v	отключать	obj
+count	v	считать	obj
+count	v	считать	intr

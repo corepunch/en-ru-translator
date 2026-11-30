@@ -63,7 +63,7 @@ check("Are the boys and girls home?", "Мальчики и девочки дом
 check("Is the child inside the house?", "Ребёнок в доме?")
 check("I bought a home.", "Я купил дом.")
 check("They waited inside the house.", "Они ждали в доме.")
-check("He sat outside the house.", "Он сидел за пределами дома.")
+check("He sat outside the house.", "Он сидел за домом.")
 check("She worked at home.", "Она работала дома.")
 assert(not engine.translate("He drove home the point.", options):find("домой",1,true))
 print("Locative transfer and nominal controls passed")

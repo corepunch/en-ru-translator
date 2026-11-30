@@ -25,10 +25,11 @@ local preps = {
     through={"через","a"}, across={"через","a"}, by={"у","g"}, toward={"к","d"}, towards={"к","d"},
     of={"","g"}, before={"перед","i"}, after={"после","g"},
     about={"о","l"}, near={"около","g"}, beside={"рядом с","i"}, under={"под","i","a"}, between={"между","i"},
-    against={"о","a"}, beneath={"под","i"}, upon={"на","l","a"}, among={"среди","g"},
+    against={"у","g"}, beneath={"под","i"}, upon={"на","l","a"}, among={"среди","g"},
     along={"вдоль","g"}, around={"вокруг","g"}, onto={"на","a"}, within={"внутри","g"},
     beyond={"за","i"}, past={"мимо","g"}, despite={"несмотря на","a"}, during={"во время","g"},
-    underneath={"под","i"}, ["until"]={"до","g"},
+    underneath={"под","i"}, ["until"]={"до","g"}, over={"над","i"},
+    inside={"в","l","a"}, outside={"за","i"},
 }
 local joins = {["and"]="и", ["or"]="или", but="но", although="хотя", though="хотя",
     because="потому что", since="поскольку",
@@ -66,6 +67,31 @@ local number_text = {"один","два","три","четыре","пять","ш�
 local fixed_pronouns = {["его"]=true,["её"]=true,["их"]=true}
 local default_subject = {num="s", gender="m", person="3"}
 local negative_pronouns = {nobody=true, nothing=true, ["no one"]=true}
+
+local translit_map = {
+    a="а", b="б", c="к", d="д", e="е", f="ф", g="г", h="х", i="и",
+    j="дж", k="к", l="л", m="м", n="н", o="о", p="п", q="к", r="р",
+    s="с", t="т", u="у", v="в", w="у", x="кс", y="й", z="з",
+}
+local translit_digraph = {
+    sh="ш", ch="ч", th="т", ph="ф", zh="ж", kh="х",
+    ee="и", oo="у", ey="ей", ay="ей", ow="оу", ou="ау",
+}
+local function transliterate(raw)
+    local s = raw:lower()
+    local out, i = {}, 1
+    while i <= #s do
+        local di = s:sub(i, i+1)
+        local d = translit_digraph[di]
+        if d then out[#out+1] = d; i = i + 2
+        else
+            local ch = translit_map[s:sub(i, i)]
+            out[#out+1] = ch or s:sub(i, i)
+            i = i + 1
+        end
+    end
+    return tokenize.upper_first(table.concat(out))
+end
 
 local function analyse_words(data, words)
     local out = {}
@@ -108,8 +134,19 @@ local function analyse_words(data, words)
                 local base = t.word:match("^(.+)'ve$")
                 if base then expansion = {base,"have"} end
             end
-            for _, value in ipairs(expansion or {t.word}) do
-                local w = {word=value, raw=expansion and value or t.raw, pos={}}
+            if not expansion then
+                if t.word == "cannot" then expansion = {"can", "not"} end
+            end
+            if not expansion then
+                local base = t.word:match("^(.+)'s$")
+                if base then
+                    expansion = {base, "'s"}
+                    expansion.raw_base = t.raw:sub(1, #t.raw - 2)
+                end
+            end
+            for exp_idx, value in ipairs(expansion or {t.word}) do
+                local raw = expansion and (exp_idx == 1 and expansion.raw_base or value) or t.raw
+                local w = {word=value, raw=raw or value, pos={}}
                 if value:match("^%a") then
                     for _, pos in ipairs(lex_pos) do
                         local root, feature = lex.english(data, value, pos)
@@ -132,7 +169,7 @@ end
 local function vtoken(t) return t and t.pos.v end
 local function follows_group(t)
     return not t or preps[t.word] or joins[t.word] or clause_markers[t.word] or is_place(t.word)
-        or t.aux or t.raw:match("^%p$")
+        or t.aux or t.raw:match("^%p") or t.word=="—"
 end
 local function lexical(data, t, pos)
     local id = t and t.pos[pos]
@@ -199,6 +236,9 @@ local function np(ctx, i, last, depth)
     end
     if not p and not sense and (head.raw == "" or not head.raw:match("^[%a%d]")) then return nil,start end
     local lemma = p and p[1] or compass[head.word] or sense and sense.word or head.raw
+    if not p and not compass[head.word] and head.raw:match("^%u") and not sense and i > 1 then
+        lemma = transliterate(head.raw)
+    end
     local authored_modifier=sense and sense.modifier
     local complement
     if authored_modifier and authored_modifier ~= "" then
@@ -211,6 +251,20 @@ local function np(ctx, i, last, depth)
     if head.word == "you" and ctx.formal then lemma, number = "вы", "p" end
     if english_lemma == "news" then number = "s" end
     if quantity then number = quantity == 1 and "s" or "p" end
+    if i < last and t[i+1].word == "'s" then
+        local owner = {
+            lemma=lemma, complement=complement, num=number, person=p and p[3] or "3",
+            gender=p and p[4] or par and par.flags:sub(1,1) or "m",
+            animate=par and par.flags:sub(2,2) or p and "+" or "-",
+            mods=mods, possessive=possessive, count=count, quantity=quantity,
+            word=english_lemma, token=head
+        }
+        local child_np, child_end = np(ctx, i+2, last, (depth or 0)+1)
+        if child_np then
+            child_np.gen_owner = owner
+            return child_np, child_end
+        end
+    end
     local indef_pronoun=head.word=="nothing" or head.word=="something" or head.word=="nobody"
         or head.word=="someone" or head.word=="somebody" or head.word=="anyone" or head.word=="anybody"
         or head.word=="everyone" or head.word=="everybody" or head.word=="everything" or head.word=="anything"
@@ -260,6 +314,7 @@ local function noun(ctx, group, case, pp)
     end
     forms[#forms + 1] = lex.noun(ctx.data, group.lemma, nounnum, nouncase, pp)
     if group.complement then forms[#forms+1]=group.complement end
+    if group.gen_owner then forms[#forms+1]=noun(ctx,group.gen_owner,"g") end
     if group.child then forms[#forms+1]=noun(ctx,group.child,"g") end
     if group.mods.post then
         forms[#forms+1]=lex.adjective(ctx.data,group.mods.post,"s","n","g","-")
@@ -294,7 +349,7 @@ local function place(ctx, first,last,directed,only_preposition)
         if vertical[w] then return vertical[w],first+1 end
         if compass[w] then return "на "..compass[w],first+1 end
     end
-    local pp=preps[w] or (w=="inside" and {"в","l","a"}) or (w=="outside" and {"за пределами","g"})
+    local pp=preps[w]
     if not pp or w=="before" or w=="after" or w=="of" then return nil,first end
     local phrase,after=located_np(ctx,first+1,last,directed and (pp[3] or pp[2]) or pp[2])
     if phrase then return pp[1] .. " " .. phrase,after end
@@ -376,6 +431,7 @@ end
 
 local function single(ctx,t)
     if not t then return "" end
+    if articles[t.word] then return "" end
     if t.word=="not" then return "не" end
     if t.word=="hello" then return ctx.formal and "здравствуйте" or "привет" end
     if t.raw=='"' then
@@ -383,6 +439,7 @@ local function single(ctx,t)
         return ctx.quote and "«" or "»"
     end
     local value=candidate(ctx.data,t,"r") or candidate(ctx.data,t,"n") or candidate(ctx.data,t,"a") or candidate(ctx.data,t,"v")
+    if not value and t.raw:match("^%u") then return transliterate(t.raw) end
     return value and value.word or t.raw
 end
 
@@ -483,10 +540,17 @@ clause = function(ctx, first, last, depth, gap, inherited, inherited_label)
     if ex then subject,i=nil,lead+1 end
     local v,nextpos=verb(ctx,i or lead,last)
     local deferred_pp
-    if subject and not v and not ex and not inherited and i and i<=last and preps[t[i].word] then
-        for j=i+1,math.min(last,i+8) do
-            local try_v,try_next=verb(ctx,j,last)
-            if try_v then deferred_pp=i; v,nextpos=try_v,try_next; break end
+    if subject and not v and not ex and not inherited and i and i<=last then
+        if preps[t[i].word] or is_place(t[i].word) or (t[i].raw:match("^%u") and not vtoken(t[i])) then
+            local search_start=i+1
+            if preps[t[i].word] then
+                local pp_obj,pp_end=np(ctx,i+1,last)
+                if pp_obj then search_start=pp_end end
+            end
+            for j=search_start,math.min(last,i+8) do
+                local try_v,try_next=verb(ctx,j,last)
+                if try_v then deferred_pp=i; v,nextpos=try_v,try_next; break end
+            end
         end
     end
     local inverted
@@ -553,7 +617,7 @@ clause = function(ctx, first, last, depth, gap, inherited, inherited_label)
     end
     local location=place(ctx,i,last,false)
     if not content_start and not speech and not location then obj,after=tail_np(ctx,i,last) end
-    if obj and t[i].pos.a and i==last and copula then obj=nil end
+    if obj and copula and obj.token and obj.token.pos.a and not obj.child then obj=nil end
     if obj and t[i].word=="nothing" and not copula then v.neg=true end
     local directional=false
     v.location=(opening~=nil or place(ctx,i,last,false)~=nil) and subject and subject.animate=="-"
@@ -582,8 +646,15 @@ clause = function(ctx, first, last, depth, gap, inherited, inherited_label)
         else put(noun(ctx,subject,"n")) end
         if rel then if not is_content then put(",") end; put(rel); put(",") end
         if deferred_pp then
-            local pp_text=place(ctx,deferred_pp,last,false)
-            if pp_text then put(pp_text) end
+            if preps[t[deferred_pp].word] then
+                local pp_text=place(ctx,deferred_pp,last,false)
+                if pp_text then put(pp_text) end
+            else
+                for j=deferred_pp,nextpos-1 do
+                    if vtoken(t[j]) then break end
+                    put(single(ctx,t[j]))
+                end
+            end
         end
     end
     local neg=v.neg or obj and (obj.neg or negative_pronouns[obj.word])
@@ -630,7 +701,7 @@ clause = function(ctx, first, last, depth, gap, inherited, inherited_label)
         if i<last and t[i].pos.r and t[i+1].pos.a and not is_place(t[i].word) then
             modifier=candidate(data,t[i],"r").word; i=i+1
         end
-        if t[i].pos.a and not is_place(t[i].word) and (i==last or follows_group(t[i+1])) then
+        if t[i].pos.a and not is_place(t[i].word) and (i==last or follows_group(t[i+1]) or t[i+1].pos.r) then
             local pred=candidate(data,t[i],"a").word
             put(modifier)
             put(v.tense=="present" and lex.short(data,pred,features) or
@@ -676,7 +747,17 @@ clause = function(ctx, first, last, depth, gap, inherited, inherited_label)
             put("прямо"); i=i+1
         elseif joins[w] and (not pp or linked_subject and vtoken(t[linked_verb])) then
             if w~="and" and w~="or" and out[#out]~="," then put(",") end
-            put(joins[w]); put(clause(ctx,i+1,last,depth+1)); break
+            put(joins[w])
+            local compound_pred=(w=="and" or w=="or") and subject and i+1<=last
+                and vtoken(t[i+1]) and not articles[t[i+1].word]
+                and not possessives[t[i+1].word] and not pronouns[t[i+1].word]
+                and not (t[i+1].raw:match("^%u") and not vtoken(t[i+1]))
+            if compound_pred and not (linked_subject and vtoken(t[linked_verb])) then
+                put(clause(ctx,i+1,last,depth+1,nil,subject,""))
+            else
+                put(clause(ctx,i+1,last,depth+1))
+            end
+            break
         elseif pp or is_place(w) then
             local location, location_end=place(ctx,i,last,frame=="motion")
             local group,following=np(ctx,i+1,last)

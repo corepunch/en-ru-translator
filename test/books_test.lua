@@ -50,6 +50,18 @@ check("Broken toys lie beneath the snow.", "Сломанные игрушки л
 check("The paper workshop trembles in the open book.",
     "Бумажная мастерская дрожит в открытой книге.")
 
+-- V-ing adjective agreement (participle paradigms).
+check("Burning candles line the walls.", "Горящие свечи выстилают стены.")
+check("Dripping water echoes in the darkness.", "Капающая вода отдаётся в темноте.")
+
+-- Proper noun transliteration at sentence start.
+assert(engine.translate("Ashworth sits here.", options)
+    :find("Ашуорт", 1, true), "proper noun transliterated at position 1")
+
+-- Compound noun fallback (N + N → genitive modifier).
+assert(engine.translate("A key hook hangs near the door.", options)
+    :find("ключа", 1, true), "compound N+N becomes genitive")
+
 -- Adventure adapter headings.
 local function heading(en, ru)
     local got = locale.heading(en)

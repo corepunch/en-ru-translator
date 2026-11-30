@@ -219,6 +219,8 @@ stop	v	останавливаться	intr
 stop	v	прекращать	obj
 turn	v	поворачивать	obj
 turn	v	повернуть	obj
+enter	v	входить	v_acc
+enter	v	войти	v_acc
 enter	v	входить	motion
 enter	v	войти	motion
 rise	v	подниматься	intr
@@ -238,7 +240,7 @@ ask	v	спрашивать	obj
 ask	v	спросить	obj
 call	v	звать	obj
 call	v	позвать	obj
-need	v	нуждаться	content
+need	v	нуждаться	v_loc
 remember	v	помнить	obj
 forget	v	забывать	obj
 forget	v	забыть	obj
@@ -705,7 +707,7 @@ desperation	n	отчаяние
 initial	n	инициал
 cobblestone	n	булыжник
 scorch	v	обжигать	obj
-reek	v	вонять	intr
+reek	v	вонять	ins
 line	v	выстилать	obj
 overlook	v	выходить	motion
 scattered	a	разбросанный
@@ -914,7 +916,84 @@ dim	v	тускнеть	intr
 hold	v	держать	obj
 ring	n	кольцо
 office	n	кабинет
-case	n	витрина
 opening	n	проём
 dust	n	пыль
-faint	a	слабый
+# wave 7 V-ing adjectives
+scratching	a	скребущий
+dripping	a	капающий
+burning	a	горящий
+howling	a	воющий
+rattling	a	гремящий
+rising	a	поднимающийся
+falling	a	падающий
+approaching	a	приближающийся
+whispering	a	шепчущий
+blinding	a	ослепительный
+freezing	a	леденящий
+choking	a	удушающий
+# wave 8 vocabulary
+mildew	n	плесень
+abandonment	n	запустение
+fixture	n	крепление
+tub	n	ванна
+hose	n	шланг
+roll	n	свиток
+demand	n	требование
+cell	n	клетка
+banister	n	перила
+debris	n	обломки
+shaft	n	шахта
+stump	n	пень
+tray	n	поднос
+puddle	n	лужа
+slab	n	плита
+beam	n	балка
+coffin	n	гроб
+casket	n	гроб
+skull	n	череп
+bone	n	кость
+rib	n	ребро
+spine	n	позвоночник
+limb	n	конечность
+claw	n	коготь
+fang	n	клык
+torch	n	факел
+basin	n	раковина
+brittle	a	хрупкий
+circular	a	круглый
+grand	a	величественный
+rubber	a	резиновый
+foul	a	зловонный
+filthy	a	грязный
+humid	a	влажный
+hollow	a	полый
+stiff	a	жёсткий
+blunt	a	тупой
+precise	a	точный
+elegant	a	изящный
+elaborate	a	изысканный
+modest	a	скромный
+gloomy	a	мрачный
+desolate	a	пустынный
+chilling	a	леденящий
+decaying	a	гниющий
+consist	v	состоять	intr
+suggest	v	предполагать	content
+suggest	v	предлагать	obj
+indicate	v	указывать	na_loc
+arrange	v	располагать	obj
+crack	v	трескаться	intr
+pile	v	наваливать	obj
+pile	v	скапливаться	intr
+neglect	v	запускать	obj
+corrode	v	разъедать	obj
+corrode	v	ржаветь	intr
+coat	v	покрывать	obj
+smear	v	размазывать	obj
+extend	v	простираться	intr
+extend	v	протягивать	obj
+partly	r	частично
+largely	r	в основном
+briefly	r	кратко
+hastily	r	поспешно
+idly	r	праздно

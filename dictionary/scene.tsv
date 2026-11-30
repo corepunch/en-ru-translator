@@ -467,6 +467,9 @@ ornate	a	витиеватый
 moldering	a	прелый
 suffocating	a	удушающий
 surgical	a	хирургический
+# IF sense overrides
+case	n	витрина
+faint	a	слабый
 # compound nouns (scene batch)
 river fog	n	речной туман
 chalk outline	n	меловой контур

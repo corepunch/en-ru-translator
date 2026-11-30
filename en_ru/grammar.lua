@@ -268,25 +268,43 @@ local function np(ctx, i, last, depth)
     if i > last or not head or joins[head.word] or preps[head.word] or head.aux then
         return nil, start
     end
-    if not pronouns[head.word] and not negative_pronouns[head.word]
-        and head.pos.n and not head.pos.a
-        and i<last and t[i+1].pos.n and not t[i+1].pos.a and not t[i+1].pos.r
-        and not vtoken(t[i+1]) and not is_place(t[i+1].word)
+    local head_noun_only = head.pos.n and not head.pos.a
+    if not head_noun_only and head.pos.n and head.pos.a then
+        local ns = candidate(data,head,"n")
+        local as = candidate(data,head,"a")
+        if ns and ns.authored and not (as and as.authored) then head_noun_only = true end
+    end
+    local next_noun_ok = i<last and t[i+1].pos.n and not t[i+1].pos.r
+        and not is_place(t[i+1].word)
         and not pronouns[t[i+1].word] and not preps[t[i+1].word] and not joins[t[i+1].word]
         and not articles[t[i+1].word]
-        and not data.words[head.word.." "..t[i+1].word] then
+    if next_noun_ok and vtoken(t[i+1]) and t[i+1].pos.n then
+        local next2 = i+2 <= last and t[i+2]
+        if not (next2 and vtoken(next2) and not next2.pos.n and not next2.aux) then
+            next_noun_ok = false
+        end
+    elseif next_noun_ok and vtoken(t[i+1]) then
+        next_noun_ok = false
+    end
+    if not pronouns[head.word] and not negative_pronouns[head.word]
+        and head_noun_only and next_noun_ok
+        and not data.words[head.word.." "..t[i+1].word]
+        and not t[i+1].aux then
         local mod_sense=candidate(data,head,"n")
         if mod_sense then mods.gen_mod={lemma=mod_sense.word, word=head.word, token=head} end
         i=i+1; head=t[i]
     end
     local p = pronouns[head.word]
     local sense = candidate(data,head,"n")
-    if not p and not sense and not lexical_head(head) and (i == start or head.pos.v or head.pos.r) then
+    local unknown_proper = head.raw:match("^%u") and not next(head.pos) and i < last
+    if not p and not sense and not lexical_head(head) and not unknown_proper
+        and (i == start or head.pos.v or head.pos.r) then
         return nil, start
     end
     if not p and not sense and (head.raw == "" or not head.raw:match("^[%a%d]")) then return nil,start end
     local lemma = p and p[1] or compass[head.word] or sense and sense.word or head.raw
-    if not p and not compass[head.word] and head.raw:match("^%u") and not sense and i > 1 then
+    if not p and not compass[head.word] and head.raw:match("^%u") and not sense
+        and (i > 1 or unknown_proper) then
         lemma = transliterate(head.raw)
     end
     local authored_modifier=sense and sense.modifier
@@ -437,6 +455,10 @@ local function place(ctx, first,last,directed,only_preposition)
             if directed then phrase=bare_place[w].toward else phrase=bare_place[w].static end
             if phrase then return phrase,first+1 end
         end
+        if w=="down" and first<last and not vertical[t[first+1].word] then
+            local dg,da=np(ctx,first+1,last)
+            if dg then return "по "..noun(ctx,dg,"d",true),da end
+        end
         if vertical[w] then return vertical[w],first+1 end
         if compass[w] then return "на "..compass[w],first+1 end
     end
@@ -503,7 +525,7 @@ local function existential_at(ctx,i,last)
     end
 end
 
-local prep_frames = {v_loc={"в","l"}, nad_ins={"над","i"}, za_ins={"за","i"}, na_loc={"на","l"}}
+local prep_frames = {v_loc={"в","l"}, v_acc={"в","a"}, nad_ins={"над","i"}, za_ins={"за","i"}, na_loc={"на","l"}, na_acc={"на","a"}}
 local function sense(ctx, v, obj, gap, direction)
     local group = lexical(ctx.data,v.token,"v")
     local best,max
@@ -553,7 +575,7 @@ local function single(ctx,t)
         return ctx.quote and "«" or "»"
     end
     local value=candidate(ctx.data,t,"r") or candidate(ctx.data,t,"n") or candidate(ctx.data,t,"a") or candidate(ctx.data,t,"v")
-    if not value and t.raw:match("^%u") then return transliterate(t.raw) end
+    if not value and t.raw:match("^%u") then return t.raw end
     return value and value.word or t.raw
 end
 
@@ -792,6 +814,9 @@ clause = function(ctx, first, last, depth, gap, inherited, inherited_label)
     end
     local location=place(ctx,i,last,false)
     if not content_start and not speech and not location then obj,after=tail_np(ctx,i,last) end
+    if not obj and not content_start and t[i] and t[i].word=="of" then
+        obj,after=tail_np(ctx,i+1,last)
+    end
     if obj and copula and obj.token and obj.token.pos.a and not obj.child then obj=nil end
     if obj and t[i].word=="nothing" and not copula then v.neg=true end
     local directional=false
@@ -956,11 +981,15 @@ clause = function(ctx, first, last, depth, gap, inherited, inherited_label)
                 put(clause(ctx,i+1,last,depth+1))
             end
             break
+        elseif w=="with" and v.passive then
+            local wg,wa=tail_np(ctx,i+1,last)
+            if wg then put(noun(ctx,wg,"i")); i=wa
+            else put(single(ctx,t[i])); i=i+1 end
         elseif pp or is_place(w) then
             local location, location_end=place(ctx,i,last,frame=="motion")
             local group,following=np(ctx,i+1,last)
             if location and not (w=="at" and group and group.word=="home")
-                and not (w=="to" and frame=="content" and i+1<=last
+                and not (w=="to" and i+1<=last
                     and vtoken(t[i+1]) and not t[i+1].aux) then
                 put(location)
                 i=location_end

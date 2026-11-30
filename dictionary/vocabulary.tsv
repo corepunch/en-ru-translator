@@ -587,3 +587,106 @@ sick	a	больной
 free	a	свободный
 rich	a	богатый
 poor	a	бедный
+photograph	n	фотография
+staff	n	персонал
+servant	n	слуга
+bell	n	колокол
+diagram	n	диаграмма
+trunk	n	сундук
+medicine	n	лекарство
+coal	n	уголь
+altar	n	алтарь
+label	n	этикетка
+meal	n	еда
+wax	n	воск
+frost	n	мороз
+liquid	n	жидкость
+equipment	n	оборудование
+container	n	ёмкость
+linen	n	бельё
+storage	n	склад
+steel	n	сталь
+gold	n	золото
+symbol	n	символ
+cross	n	крест
+distance	n	расстояние
+attention	n	внимание
+setting	n	обстановка
+record	n	запись
+seal	n	печать
+compound	n	состав
+lump	n	кусок
+train	n	поезд
+duck	n	утка
+pole	n	столб
+shaving	n	стружка
+tool	n	инструмент
+treasure	n	сокровище
+cling	v	цепляться	intr
+drift	v	заносить	intr
+dominate	v	господствовать	obj
+permeate	v	пронизывать	obj
+separate	v	отделять	obj
+interrupt	v	прерывать	obj
+blanket	v	покрывать	obj
+cast	v	отбрасывать	obj
+cast	v	бросать	obj
+mount	v	устанавливать	obj
+etch	v	гравировать	obj
+read	v	гласить	content
+match	v	совпадать	intr
+match	v	подходить	dat
+cloud	v	затуманивать	obj
+overlap	v	пересекаться	intr
+descend	v	спускаться	motion
+writhe	v	извиваться	intr
+bear	v	нести	obj
+summon	v	вызывать	obj
+tuck	v	заправлять	obj
+clutch	v	сжимать	obj
+survive	v	выживать	intr
+struggle	v	бороться	intr
+dare	v	сметь	content
+solve	v	решать	obj
+suspect	v	подозревать	obj
+concrete	a	бетонный
+headless	a	безголовый
+intact	a	невредимый
+sour	a	кислый
+delicate	a	хрупкий
+desperate	a	отчаянный
+usable	a	годный
+brave	a	храбрый
+black	a	чёрный
+red	a	красный
+blue	a	синий
+green	a	зелёный
+yellow	a	жёлтый
+great	a	великий
+young	a	молодой
+massive	a	массивный
+further	a	дальнейший
+overhead	r	наверху
+motionless	r	неподвижно
+solid	r	полностью
+steel	a	стальной
+wax	a	восковой
+gold	a	золотой
+wide	a	широко открытый
+sealed	a	запечатанный
+blank	a	пустой
+bare	a	голый
+thin	a	худой
+flat	a	плоский
+round	a	круглый
+square	a	квадратный
+curved	a	изогнутый
+blind	a	слепой
+mute	a	немой
+overhead	a	верхний
+pale	a	тусклый
+weary	a	усталый
+grim	a	мрачный
+eerie	a	жуткий
+faint	a	еле заметный
+pitch	a	кромешный

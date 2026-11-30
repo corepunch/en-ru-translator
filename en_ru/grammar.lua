@@ -62,6 +62,7 @@ local bare_place = {
     upstairs={static="наверху", toward="наверх"}, downstairs={static="внизу", toward="вниз"},
     ashore={static="на берегу", toward="на берег"}, back={toward="обратно"},
     forward={toward="вперёд", static="вперёд"},
+    out={toward="наружу"}, away={toward="прочь"},
 }
 local compass = {north="север", south="юг", west="запад", east="восток",
     northeast="северо-восток", northwest="северо-запад", southeast="юго-восток", southwest="юго-запад"}
@@ -165,6 +166,19 @@ local function analyse_words(data, words)
                         local root, feature = lex.english(data, value, pos)
                         if root then w.pos[pos] = {root=root, feature=feature} end
                     end
+                    if not next(w.pos) and value:match("%-") then
+                        local parts={}
+                        for part in value:gmatch("[^%-]+") do parts[#parts+1]=part end
+                        if #parts>=2 then
+                            local tail=parts[#parts]
+                            local root,feat=lex.english(data,tail,"a")
+                            if root and data.words[root] and data.words[root]["a"] then w.pos.a={root=root,feature=feat} end
+                            if not w.pos.a then
+                                root,feat=lex.english(data,tail,"n")
+                                if root then w.pos.n={root=root,feature=feat} end
+                            end
+                        end
+                    end
                     local aux = auxiliaries[value == "do" and "do_" or value]
                     if aux then
                         w.aux = aux[1]
@@ -243,6 +257,17 @@ local function np(ctx, i, last, depth)
     local head = t[i]
     if i > last or not head or joins[head.word] or preps[head.word] or head.aux then
         return nil, start
+    end
+    if not pronouns[head.word] and not negative_pronouns[head.word]
+        and head.pos.n and not head.pos.a
+        and i<last and t[i+1].pos.n and not t[i+1].pos.a and not t[i+1].pos.r
+        and not vtoken(t[i+1]) and not is_place(t[i+1].word)
+        and not pronouns[t[i+1].word] and not preps[t[i+1].word] and not joins[t[i+1].word]
+        and not articles[t[i+1].word]
+        and not data.words[head.word.." "..t[i+1].word] then
+        local mod_sense=candidate(data,head,"n")
+        if mod_sense then mods.gen_mod={lemma=mod_sense.word, word=head.word, token=head} end
+        i=i+1; head=t[i]
     end
     local p = pronouns[head.word]
     local sense = candidate(data,head,"n")
@@ -332,6 +357,7 @@ local function noun(ctx, group, case, pp)
     if group.complement then forms[#forms+1]=group.complement end
     if group.gen_owner then forms[#forms+1]=noun(ctx,group.gen_owner,"g") end
     if group.child then forms[#forms+1]=noun(ctx,group.child,"g") end
+    if group.mods.gen_mod then forms[#forms+1]=lex.noun(ctx.data,group.mods.gen_mod.lemma,"s","g") end
     if group.mods.post then
         forms[#forms+1]=lex.adjective(ctx.data,group.mods.post,"s","n","g","-")
     end
@@ -621,7 +647,23 @@ clause = function(ctx, first, last, depth, gap, inherited, inherited_label)
         local words={}
         if opening then words[#words+1]=opening end
         if subject then words[#words+1]=noun(ctx,subject,"n") end
-        for j=subject and i or (opening and lead or first),last do words[#words+1]=single(ctx,t[j]) end
+        local j=subject and i or (opening and lead or first)
+        while j<=last do
+            local pp=preps[t[j].word]
+            if pp or is_place(t[j].word) then
+                local loc,loc_end=place(ctx,j,last,false)
+                if loc then words[#words+1]=loc; j=loc_end
+                else words[#words+1]=single(ctx,t[j]); j=j+1 end
+            elseif joins[t[j].word] and j<last then
+                words[#words+1]=joins[t[j].word]
+                j=j+1
+            elseif t[j].raw=="," and j+1<=last and possessives[t[j+1].word] then
+                words[#words+1]=","; j=j+1
+                local abs,abs_end=np(ctx,j,last)
+                if abs then words[#words+1]=noun(ctx,abs,"n"); j=abs_end
+                else words[#words+1]=single(ctx,t[j]); j=j+1 end
+            else words[#words+1]=single(ctx,t[j]); j=j+1 end
+        end
         return tokenize.format(words)
     end
     i=nextpos
@@ -835,6 +877,12 @@ clause = function(ctx, first, last, depth, gap, inherited, inherited_label)
             local abs_np, abs_end=np(ctx,i,last)
             if abs_np then put(noun(ctx,abs_np,"n")); i=abs_end
             else put(single(ctx,t[i])); i=i+1 end
+        elseif t[i].pos.a and not t[i].pos.r and not is_place(t[i].word) and subject then
+            local adj=candidate(data,t[i],"a")
+            if adj then
+                put(lex.adjective(data,adj.word,features.num,features.gender,"n",features.animate or "-"))
+            else put(single(ctx,t[i])) end
+            i=i+1
         else put(single(ctx,t[i])); i=i+1 end
     end
     return tokenize.format(out)

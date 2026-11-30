@@ -708,3 +708,142 @@ scorch	v	обжигать	obj
 reek	v	вонять	intr
 line	v	выстилать	obj
 overlook	v	выходить	motion
+scattered	a	разбросанный
+torn	a	рваный
+dried	a	высохший
+charred	a	обугленный
+chipped	a	щербатый
+piled	a	наваленный
+barred	a	зарешёченный
+mounted	a	закреплённый
+soiled	a	запачканный
+crumbling	a	рассыпающийся
+flickering	a	мерцающий
+looming	a	надвигающийся
+lingering	a	затяжной
+spreading	a	расстилающийся
+withered	a	иссохший
+tangled	a	спутанный
+twisted	a	скрученный
+matted	a	свалявшийся
+tattered	a	потрёпанный
+shattered	a	разбитый
+muffled	a	приглушённый
+battered	a	побитый
+rotted	a	сгнивший
+peeling	a	шелушащийся
+smeared	a	размазанный
+winding	a	извилистый
+vial	n	пузырёк
+grime	n	грязь
+ledge	n	выступ
+archway	n	арка
+alcove	n	ниша
+groove	n	паз
+hinge	n	петля
+threshold	n	порог
+remnant	n	остаток
+residue	n	осадок
+apparatus	n	аппарат
+stench	n	зловоние
+orderly	n	санитар
+ward	n	палата
+corpse	n	труп
+cabinet	n	шкаф
+envelope	n	конверт
+diary	n	дневник
+journal	n	журнал
+parchment	n	пергамент
+# wave 6 nouns
+pipe	n	труба
+blade	n	лезвие
+painting	n	картина
+gravel	n	гравий
+plaster	n	штукатурка
+chandelier	n	люстра
+outline	n	контур
+frame	n	рама
+hearth	n	очаг
+hedge	n	изгородь
+decay	n	тлен
+bag	n	сумка
+stove	n	печь
+pantry	n	кладовая
+grate	n	решётка
+soot	n	сажа
+mold	n	плесень
+stench	n	вонь
+rubble	n	щебень
+remains	n	останки
+balcony	n	балкон
+hallway	n	прихожая
+moss	n	мох
+ivy	n	плющ
+ruin	n	руины
+dock	n	причал
+warehouse	n	склад
+alleyway	n	переулок
+wharf	n	пристань
+cab	n	кэб
+carriage	n	карета
+inkwell	n	чернильница
+fountain	n	фонтан
+terrace	n	терраса
+garden	n	сад
+courtyard	n	двор
+greenhouse	n	оранжерея
+crypt	n	склеп
+vault	n	свод
+pillar	n	столб
+column	n	колонна
+# wave 6 adjectives
+dining	a	обеденный
+crystal	a	хрустальный
+calculating	a	расчётливый
+slick	a	скользкий
+dull	a	тупой
+crude	a	грубый
+neat	a	аккуратный
+tidy	a	опрятный
+crooked	a	кривой
+charred	a	обгорелый
+mouldy	a	заплесневелый
+grimy	a	замызганный
+murky	a	мутный
+sparse	a	редкий
+dense	a	густой
+ornamental	a	декоративный
+stale	a	затхлый
+musty	a	затхлый
+polished	a	отполированный
+crumbling	a	осыпающийся
+imposing	a	внушительный
+Victorian	a	викторианский
+Georgian	a	георгианский
+wrought	a	кованый
+# wave 6 verbs
+drip	v	капать	intr
+secure	v	закреплять	obj
+bolt	v	прикручивать	obj
+bolt	v	привинтить	obj
+preserve	v	сохранять	obj
+tarnish	v	тускнеть	intr
+unbuckle	v	расстегнуть	obj
+crumble	v	крошиться	intr
+rot	v	гнить	intr
+sag	v	провисать	intr
+loom	v	возвышаться	intr
+loom	v	нависать	intr
+illuminate	v	освещать	obj
+buckle	v	пристёгивать	obj
+tangle	v	запутывать	obj
+conceal	v	скрывать	obj
+obscure	v	скрывать	obj
+# wave 6 adverbs
+neatly	r	аккуратно
+tightly	r	плотно
+loosely	r	свободно
+everywhere	r	повсюду
+nowhere	r	нигде
+otherwise	r	иначе
+particularly	r	особенно

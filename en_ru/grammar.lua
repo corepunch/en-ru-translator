@@ -676,7 +676,8 @@ clause = function(ctx, first, last, depth, gap, inherited, inherited_label)
         v,nextpos=verb(ctx,first,last); imperative=true
     elseif v and not subject and not ex and not opening then
         imperative=true
-    elseif not v and subject and vtoken(t[first]) and first<last then
+    elseif not v and subject and vtoken(t[first]) and first<last
+        and #subject.mods==0 then
         subject=nil
         v,nextpos=verb(ctx,first,last); imperative=true
     end
@@ -854,6 +855,11 @@ clause = function(ctx, first, last, depth, gap, inherited, inherited_label)
             put(v.tense=="present" and lex.short(data,pred,features) or
                 lex.adjective(data,pred,features.num,features.gender,v.tense=="present" and "n" or "i",features.animate or "-"))
             i=i+1
+            if i<=last and t[i].word=="to" and i+1<=last and vtoken(t[i+1]) and not t[i+1].aux then
+                if modifier=="слишком" then put(","); put("чтобы") end
+                put(sense(ctx,{token=t[i+1],tense="present"},nil,true,false))
+                i=i+2
+            end
         elseif modifier then i=i-1 end
     elseif obj then
         local indirect
@@ -863,7 +869,9 @@ clause = function(ctx, first, last, depth, gap, inherited, inherited_label)
         end
         if indirect then put(noun(ctx,indirect,"d")) end
         if frame=="toward" then put("на") end
-        put(noun(ctx,obj,(ex or possess) and (neg and "g" or "n") or copula and "n" or object_case(frame)))
+        local obj_case=(ex or possess) and (neg and "g" or "n") or copula and "n"
+            or negative_pronouns[obj.word] and "g" or object_case(frame)
+        put(noun(ctx,obj,obj_case))
         i=after
         if i and i<=last then
             local part, post=subject_relative(ctx,obj,i,last,depth)
@@ -923,8 +931,8 @@ clause = function(ctx, first, last, depth, gap, inherited, inherited_label)
                 put(joins.before)
                 put(sense(ctx,{token=t[i+1],tense="future"},nil,true,false))
                 i=i+2
-            elseif w=="to" and vtoken(t[i+1]) and not group then
-                put(sense(ctx,{token=t[i+1],tense="present"},nil,false,false))
+            elseif w=="to" and i+1<=last and vtoken(t[i+1]) and not t[i+1].aux then
+                put(sense(ctx,{token=t[i+1],tense="present"},nil,true,false))
                 i=i+2
             elseif group then
                 if group.word=="home" and w=="at" then put(bare_place.home.static)

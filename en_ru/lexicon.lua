@@ -191,4 +191,25 @@ function M.passive(data, lemma, subject)
     return variant(M.paradigm(data, lemma, "v"), lemma, "q" .. (subject.num=="p" and "p" or subject.gender))
 end
 
+function M.gerund(data, lemma)
+    local p = M.paradigm(data, lemma, "v")
+    if not p then return nil end
+    local explicit = variant(p, lemma, "g")
+    if explicit then return explicit end
+    local pp3 = variant(p, lemma, "pp3")
+    if not pp3 then return nil end
+    local refl, stem
+    if pp3:sub(-4) == "ся" then refl = true; stem = pp3:sub(1, -5) else stem = pp3 end
+    local base, conj2
+    if stem:sub(-4) == "ют" then base = stem:sub(1, -5)
+    elseif stem:sub(-4) == "ут" then base = stem:sub(1, -5)
+    elseif stem:sub(-4) == "ят" then base = stem:sub(1, -5); conj2 = true
+    elseif stem:sub(-4) == "ат" then base = stem:sub(1, -5); conj2 = true
+    end
+    if not base then return nil end
+    local last2 = base:sub(-2)
+    local suffix = conj2 and (last2=="ш" or last2=="ж" or last2=="щ" or last2=="ч") and "а" or "я"
+    return base .. suffix .. (refl and "сь" or "")
+end
+
 return M

@@ -179,6 +179,7 @@ local function analyse_words(data, words)
                             end
                         end
                     end
+                    if possessives[value] and w.pos.n and w.pos.n.feature=="p" then w.pos.n=nil end
                     local aux = auxiliaries[value == "do" and "do_" or value]
                     if aux then
                         w.aux = aux[1]
@@ -659,9 +660,40 @@ clause = function(ctx, first, last, depth, gap, inherited, inherited_label)
                 j=j+1
             elseif t[j].raw=="," and j+1<=last and possessives[t[j+1].word] then
                 words[#words+1]=","; j=j+1
-                local abs,abs_end=np(ctx,j,last)
-                if abs then words[#words+1]=noun(ctx,abs,"n"); j=abs_end
+                local poss_word=possessives[t[j].word]
+                if t[j].word=="your" and ctx.formal then poss_word="ваш" end
+                j=j+1
+                local abs_head,abs_end=np(ctx,j,last)
+                if not abs_head and j<=last and t[j].pos.n then
+                    local s=candidate(data,t[j],"n")
+                    if s then
+                        local par=lex.paradigm(data,s.word,"n")
+                        abs_head={lemma=s.word,num="s",person="3",
+                            gender=par and par.flags:sub(1,1) or "m",
+                            animate=par and par.flags:sub(2,2) or "-",
+                            mods={},word=t[j].word,token=t[j]}
+                        abs_end=j+1
+                    end
+                end
+                if abs_head then
+                    abs_head.possessive=poss_word
+                    words[#words+1]=noun(ctx,abs_head,"n")
+                    j=abs_end
+                    while j<=last and t[j].pos.a and not is_place(t[j].word) do
+                        local adj=candidate(data,t[j],"a")
+                        if adj then
+                            words[#words+1]=lex.adjective(data,adj.word,abs_head.num,abs_head.gender,"n",abs_head.animate or "-")
+                        else words[#words+1]=single(ctx,t[j]) end
+                        j=j+1
+                    end
                 else words[#words+1]=single(ctx,t[j]); j=j+1 end
+            elseif t[j].pos.a and not t[j].pos.r and not is_place(t[j].word) and subject then
+                local adj=candidate(data,t[j],"a")
+                if adj then
+                    local sf=subject or default_subject
+                    words[#words+1]=lex.adjective(data,adj.word,sf.num,sf.gender,"n",sf.animate or "-")
+                else words[#words+1]=single(ctx,t[j]) end
+                j=j+1
             else words[#words+1]=single(ctx,t[j]); j=j+1 end
         end
         return tokenize.format(words)

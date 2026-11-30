@@ -1126,3 +1126,5 @@ abandon	v	бросить	obj
 abandon	v	покинуть	obj
 shatter	v	разбить	obj
 stain	v	испачкать	obj
+# wave 11 — missing nouns
+chapel	n	капелла

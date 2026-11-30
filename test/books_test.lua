@@ -90,6 +90,14 @@ assert(engine.translate("She looked pale.", options)
 check("Papers and broken glass cover the floor.",
     "Бумаги и сломанное стекло покрывают пол.")
 
+-- "as" temporal conjunction (not "as if", not "as a NP").
+assert(engine.translate("The gaslight flickers as you enter.", options)
+    :find("когда ты входишь", 1, true), "as temporal conjunction")
+
+-- Comma-clause possessive adjective agreement.
+assert(engine.translate("A cabinet stands here, its door slightly ajar.", options)
+    :find("приоткрытая", 1, true), "comma-clause adj agrees with possessive NP")
+
 -- Adventure adapter headings.
 local function heading(en, ru)
     local got = locale.heading(en)

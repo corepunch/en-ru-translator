@@ -493,3 +493,15 @@ corroded	a	изъеденный
 leather-bound	a	кожаный
 half-buried	a	полузасыпанный
 motionless	a	неподвижный
+# wave 11 — IF sense overrides
+abandoned	a	заброшенный
+shopfront	n	витрина
+bear	v	нести	obj
+lady	n	леди
+reek	v	вонять	intr
+solid	a	массивный
+about	r	повсюду
+tattered	a	потрёпанный
+medical	a	медицинский
+entrance	n	вход
+faded	a	выцветший

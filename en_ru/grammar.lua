@@ -801,12 +801,22 @@ clause = function(ctx, first, last, depth, gap, inherited, inherited_label)
                     abs_head.possessive=poss_word
                     words[#words+1]=noun(ctx,abs_head,"n")
                     j=abs_end
-                    while j<=last and t[j].pos.a and not is_place(t[j].word) do
-                        local adj=candidate(data,t[j],"a")
-                        if adj then
-                            words[#words+1]=lex.adjective(data,adj.word,abs_head.num,abs_head.gender,"n",abs_head.animate or "-")
-                        else words[#words+1]=single(ctx,t[j]) end
-                        j=j+1
+                    while j<=last do
+                        if t[j].pos.r and not t[j].pos.a then
+                            words[#words+1]=single(ctx,t[j]); j=j+1
+                        elseif t[j].pos.a and not is_place(t[j].word) then
+                            local adj=candidate(data,t[j],"a")
+                            if adj then
+                                words[#words+1]=lex.adjective(data,adj.word,abs_head.num,abs_head.gender,"n",abs_head.animate or "-")
+                            else words[#words+1]=single(ctx,t[j]) end
+                            j=j+1
+                        elseif vtoken(t[j]) and t[j].pos.v.feature=="ing" then
+                            local vs=candidate(data,t[j],"v")
+                            if vs then
+                                words[#words+1]=lex.adjective(data,vs.word,abs_head.num,abs_head.gender,"n",abs_head.animate or "-")
+                            else words[#words+1]=single(ctx,t[j]) end
+                            j=j+1
+                        else break end
                     end
                 else words[#words+1]=single(ctx,t[j]); j=j+1 end
             elseif t[j].pos.a and not t[j].pos.r and not is_place(t[j].word) and subject then
@@ -983,12 +993,15 @@ clause = function(ctx, first, last, depth, gap, inherited, inherited_label)
         local w=t[i].word
         local pp=preps[w]
         local linked_subject, linked_verb
-        if joins[w] then linked_subject, linked_verb=np(ctx,i+1,last) end
+        if joins[w] or w=="as" then linked_subject, linked_verb=np(ctx,i+1,last) end
         local compound_join=w=="as" and i<last and (t[i+1].word=="if" or t[i+1].word=="though")
             and joins["as "..t[i+1].word]
         if compound_join then
             if out[#out]~="," then put(",") end
             put(compound_join); put(clause(ctx,i+2,last,depth+1)); break
+        elseif w=="as" and linked_subject and linked_verb and vtoken(t[linked_verb]) then
+            if out[#out]~="," then put(",") end
+            put("когда"); put(clause(ctx,i+1,last,depth+1)); break
         elseif w=="right" and place(ctx,i+1,last,frame=="motion") then
             put("прямо"); i=i+1
         elseif (w=="and" or w=="or") and linked_subject
@@ -1084,7 +1097,25 @@ clause = function(ctx, first, last, depth, gap, inherited, inherited_label)
         elseif t[i].raw=="," and i+1<last and possessives[t[i+1].word] then
             put(","); i=i+1
             local abs_np, abs_end=np(ctx,i,last)
-            if abs_np then put(noun(ctx,abs_np,"n")); i=abs_end
+            if abs_np then
+                put(noun(ctx,abs_np,"n")); i=abs_end
+                while i<=last do
+                    if t[i].pos.r and not t[i].pos.a then
+                        put(single(ctx,t[i])); i=i+1
+                    elseif t[i].pos.a and not is_place(t[i].word) then
+                        local adj=candidate(data,t[i],"a")
+                        if adj then
+                            put(lex.adjective(data,adj.word,abs_np.num,abs_np.gender,"n",abs_np.animate or "-"))
+                        else put(single(ctx,t[i])) end
+                        i=i+1
+                    elseif vtoken(t[i]) and t[i].pos.v.feature=="ing" then
+                        local vs=candidate(data,t[i],"v")
+                        if vs then
+                            put(lex.adjective(data,vs.word,abs_np.num,abs_np.gender,"n",abs_np.animate or "-"))
+                        else put(single(ctx,t[i])) end
+                        i=i+1
+                    else break end
+                end
             else put(single(ctx,t[i])); i=i+1 end
         elseif t[i].pos.a and not t[i].pos.r and not is_place(t[i].word) and subject then
             local adj=candidate(data,t[i],"a")

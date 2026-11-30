@@ -68,6 +68,10 @@ check("A note is pinned to the wall.", "Записка приколота к с�
 check("The room was filled with smoke.", "Комната была наполнена дымом.")
 check("The ground is covered with snow.", "Земля покрыта снегом.")
 
+-- Plural-only noun overrides: verb agrees in number.
+check("Curtains hang motionless.", "Занавески висят неподвижно.")
+check("Papers are scattered everywhere.", "Бумаги разбросаны повсюду.")
+
 -- Adventure adapter headings.
 local function heading(en, ru)
     local got = locale.heading(en)

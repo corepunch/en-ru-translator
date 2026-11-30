@@ -285,6 +285,7 @@ warm	a	тёплый
 bright	a	яркий
 pale	a	бледный
 faint	a	слабый
+thick	a	густой
 thick	a	толстый
 smooth	a	гладкий
 rough	a	грубый
@@ -429,6 +430,7 @@ needle	n	игла
 paint	n	краска
 ink	n	чернила
 paper	n	бумага
+papers	n	бумаги
 note	n	записка
 map	n	карта
 picture	n	картина
@@ -997,6 +999,20 @@ largely	r	в основном
 briefly	r	кратко
 hastily	r	поспешно
 idly	r	праздно
+# wave 9 sense overrides (beat bulk lex wrong primaries)
+curtain	n	занавеска
+curtains	n	занавески
+shelves	n	полки
+bar	n	решётка
+stand	v	стоять	intr
+centre	n	центр
+center	n	центр
+contents	n	содержимое
+lie	v	лежать	intr
+oil	a	масляный
+winter	a	зимний
+notebook	n	блокнот
+journal	n	дневник
 # wave 9 — IF prose sense fixes and vocabulary
 filter	v	проникать	motion
 filter	v	фильтровать	obj
@@ -1005,7 +1021,6 @@ dance	v	плясать	intr
 secure	v	запирать	obj
 padlock	n	замок
 moisture	n	влага
-thick	a	густой
 dense	a	плотный
 moist	a	влажный
 damp	a	влажный

@@ -280,7 +280,7 @@ local function np(ctx, i, last, depth)
         and not articles[t[i+1].word]
     if next_noun_ok and vtoken(t[i+1]) and t[i+1].pos.n then
         local next2 = i+2 <= last and t[i+2]
-        if not (next2 and vtoken(next2) and not next2.pos.n and not next2.aux) then
+        if not (next2 and vtoken(next2) and not next2.pos.n and not next2.pos.a and not next2.aux) then
             next_noun_ok = false
         end
     elseif next_noun_ok and vtoken(t[i+1]) then

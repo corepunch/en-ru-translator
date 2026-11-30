@@ -42,7 +42,7 @@ local joins = {["and"]="и", ["or"]="или", but="но", although="хотя", t
     ["if"]="если", unless="если не", ["until"]="пока не", like="как",
     ["as if"]="как будто", ["as though"]="как будто"}
 local clause_markers = {that=true, which=true, who=true, whom=true}
-local title_words = {dr="доктор", mr="мистер", mrs="миссис", ms="мисс", prof="профессор"}
+local title_words = {dr="доктор", mr="мистер", mrs="миссис", ms="мисс", prof="профессор", lord="лорд", lady="леди"}
 local auxiliaries = {
     am={"be","present"}, is={"be","present"}, are={"be","present"},
     was={"be","past"}, were={"be","past"}, been={"be","past"}, being={"be","ing"},
@@ -114,7 +114,35 @@ local function transliterate(raw)
     return tokenize.upper_first(table.concat(out))
 end
 
+local cyr_consonant = {}
+for _, c in ipairs({"б","в","г","д","ж","з","к","л","м","н","п","р","с","т","ф","х","ц","ч","ш","щ"}) do
+    cyr_consonant[c] = true
+end
+local function fallback_decline(lemma, gender, case)
+    if case == "n" then return nil end
+    local last_char = lemma:sub(-2)
+    if gender == "m" and cyr_consonant[last_char] then
+        if case == "g" or case == "a" then return lemma .. "а"
+        elseif case == "d" then return lemma .. "у"
+        elseif case == "i" then return lemma .. "ом"
+        elseif case == "l" then return lemma .. "е"
+        end
+    end
+    return nil
+end
+
 local function analyse_words(data, words)
+    local expanded = {}
+    for _, w in ipairs(words) do
+        if #w.word > 2 and w.word:sub(-2) == "'s" and not contractions[w.word] then
+            local base = w.word:sub(1, -3)
+            expanded[#expanded+1] = {raw=w.raw:sub(1,-(2+1)), word=base, start=w.start}
+            expanded[#expanded+1] = {raw="'s", word="'s", start=w.start+#w.raw-2}
+        else
+            expanded[#expanded+1] = w
+        end
+    end
+    words = expanded
     local out = {}
     local i = 1
     while i <= #words do
@@ -325,7 +353,7 @@ local function np(ctx, i, last, depth)
         local comma_adj=not coordinated and next.raw=="," and i+2<=last and t[i+2].pos.a
         if comma_adj then
             local look=i+2
-            while look<=last and t[look].pos.a do look=look+1
+            while look<=last and t[look].pos.a and not t[look].pos.n do look=look+1
                 if look<=last and t[look].raw=="," and look+1<=last and t[look+1].pos.a then look=look+1 end
             end
             if not (look<=last and lexical_head(t[look])) then comma_adj=false end
@@ -386,6 +414,7 @@ local function np(ctx, i, last, depth)
     local lemma = p and p[1] or compass[head.word] or sense and sense.word or head.raw
     if title_words[head.word] then
         lemma = title_words[head.word]
+        if i < last and t[i+1].raw == "." then i = i + 1 end
     elseif not p and not compass[head.word] and head.raw:match("^%u") and not sense
         and (i > 1 or unknown_proper) then
         lemma = transliterate(head.raw)
@@ -407,20 +436,23 @@ local function np(ctx, i, last, depth)
     if english_lemma == "news" then number = "s" end
     if quantity then number = quantity == 1 and "s" or "p" end
     local title_lemma
+    local is_title_head = title_words[head.word]
+    local title_fem = is_title_head and (head.word == "mrs" or head.word == "ms" or head.word == "lady")
     if i+2 <= last and t[i+2].word == "'s" and not p
-        and t[i+1].raw:match("^%u") and sense then
+        and t[i+1].raw:match("^%u") and (sense or is_title_head) then
         title_lemma = lemma
         i = i + 1; head = t[i]
         sense = candidate(data, head, "n")
-        lemma = sense and sense.word or transliterate(head.raw)
-        par = sense and lex.paradigm(data, lemma, "n") or nil
+        lemma = is_title_head and transliterate(head.raw)
+            or (sense and sense.word or transliterate(head.raw))
+        par = lex.paradigm(data, lemma, "n")
         english_lemma = head.pos.n and head.pos.n.root or head.word
         number = head.pos.n and head.pos.n.feature or "s"
     end
     if i < last and t[i+1].word == "'s" then
         local owner = {
             lemma=lemma, complement=complement, num=number, person=p and p[3] or "3",
-            gender=p and p[4] or par and par.flags:sub(1,1) or "m",
+            gender=p and p[4] or par and par.flags:sub(1,1) or (title_fem and "f" or "m"),
             animate=par and par.flags:sub(2,2) or p and "+" or "-",
             mods=mods, possessive=possessive, count=count, quantity=quantity,
             word=english_lemma, token=head, title=title_lemma
@@ -533,7 +565,12 @@ local function noun(ctx, group, case, pp)
         if mod then add_adj(mod) else forms[#forms+1]="и" end
     end
     if group.title then forms[#forms+1]=lex.noun(ctx.data,group.title,"s",nouncase) end
-    forms[#forms + 1] = lex.noun(ctx.data, group.lemma, nounnum, nouncase, pp)
+    local main_form = lex.noun(ctx.data, group.lemma, nounnum, nouncase, pp)
+    if main_form == group.lemma and nouncase ~= "n" and nounnum == "s"
+        and not lex.paradigm(ctx.data, group.lemma, "n") then
+        main_form = fallback_decline(group.lemma, group.gender, nouncase) or main_form
+    end
+    forms[#forms + 1] = main_form
     if group.complement then forms[#forms+1]=group.complement end
     if group.gen_owner then forms[#forms+1]=noun(ctx,group.gen_owner,"g") end
     if group.child then forms[#forms+1]=noun(ctx,group.child,"g") end
@@ -956,7 +993,7 @@ clause = function(ctx, first, last, depth, gap, inherited, inherited_label)
     elseif v and not subject and not ex and not opening then
         imperative=true
     elseif not v and subject and vtoken(t[first]) and first<last
-        and #subject.mods==0 then
+        and #subject.mods==0 and not subject.gen_owner then
         subject=nil
         v,nextpos=verb(ctx,first,last); imperative=true
     end

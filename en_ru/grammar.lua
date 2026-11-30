@@ -278,7 +278,8 @@ local function candidate(data,t,pos)
     return lexical(data,t,pos)[1] or pos=="a" and t._compound_sense or nil
 end
 local function lexical_head(t)
-    return t and (pronouns[t.word] or t.pos.n or t.raw:match("^%d") or t.raw:match("^%u"))
+    return t and (pronouns[t.word] or t.pos.n or t.raw:match("^%d")
+        or (t.raw:match("^%u") and not (t.pos.r and not t.pos.n and not t.pos.a)))
 end
 
 local function place_particle(t, i, last)
@@ -472,11 +473,16 @@ local function np(ctx, i, last, depth)
             local pp_prep, pp_obj
             local pp_end=i+2
             if i+2<=last and preps[t[i+2].word] then
-                local pp=preps[t[i+2].word]
-                pp_prep=pp[1]
+                local pw=t[i+2].word
+                local pp=preps[pw]
                 local obj_np,obj_end=np(ctx,i+3,last,(depth or 0)+1)
                 if obj_np then
-                    pp_obj={group=obj_np, case=pp[2]}
+                    if vt.pos.v.feature=="past" and (pw=="with" or pw=="in") then
+                        pp_obj={group=obj_np, case="i"}
+                    else
+                        pp_prep=pp[1]
+                        pp_obj={group=obj_np, case=pp[2]}
+                    end
                     pp_end=obj_end
                 end
             end
@@ -536,9 +542,9 @@ local function noun(ctx, group, case, pp)
         forms[#forms+1]=group.participle.word
         if group.participle.pp_prep then
             forms[#forms+1]=group.participle.pp_prep
-            if group.participle.pp_obj then
-                forms[#forms+1]=noun(ctx,group.participle.pp_obj.group,group.participle.pp_obj.case,true)
-            end
+        end
+        if group.participle.pp_obj then
+            forms[#forms+1]=noun(ctx,group.participle.pp_obj.group,group.participle.pp_obj.case,true)
         end
     end
     if group.mods.post then
@@ -1000,6 +1006,10 @@ clause = function(ctx, first, last, depth, gap, inherited, inherited_label)
                                 words[#words+1]=lex.adjective(data,adj.word,abs_head.num,abs_head.gender,"n",abs_head.animate or "-")
                             else words[#words+1]=single(ctx,t[j]) end
                             j=j+1
+                            if j<=last and (t[j].word=="with" or t[j].word=="in") then
+                                local pp_np,pp_after=np(ctx,j+1,last)
+                                if pp_np then words[#words+1]=noun(ctx,pp_np,"i"); j=pp_after end
+                            end
                         elseif vtoken(t[j]) and t[j].pos.v.feature=="ing" then
                             local vs=candidate(data,t[j],"v")
                             if vs then
@@ -1028,6 +1038,10 @@ clause = function(ctx, first, last, depth, gap, inherited, inherited_label)
                                 words[#words+1]=pp_out or single(ctx,t[j])
                             end
                             j=j+1
+                            if j<=last and (t[j].word=="with" or t[j].word=="in") then
+                                local pp_np,pp_after=np(ctx,j+1,last)
+                                if pp_np then words[#words+1]=noun(ctx,pp_np,"i"); j=pp_after end
+                            end
                         else break end
                     end
                 else words[#words+1]=single(ctx,t[j]); j=j+1 end
@@ -1038,6 +1052,10 @@ clause = function(ctx, first, last, depth, gap, inherited, inherited_label)
                     words[#words+1]=lex.adjective(data,adj.word,sf.num,sf.gender,"n",sf.animate or "-")
                 else words[#words+1]=single(ctx,t[j]) end
                 j=j+1
+                if j<=last and (t[j].word=="with" or t[j].word=="in") then
+                    local pp_np,pp_after=np(ctx,j+1,last)
+                    if pp_np then words[#words+1]=noun(ctx,pp_np,"i"); j=pp_after end
+                end
             else words[#words+1]=single(ctx,t[j]); j=j+1 end
         end
         return tokenize.format(words)
@@ -1336,6 +1354,10 @@ clause = function(ctx, first, last, depth, gap, inherited, inherited_label)
                             put(lex.adjective(data,adj.word,abs_np.num,abs_np.gender,"n",abs_np.animate or "-"))
                         else put(single(ctx,t[i])) end
                         i=i+1
+                        if i<=last and (t[i].word=="with" or t[i].word=="in") then
+                            local pp_np,pp_after=np(ctx,i+1,last)
+                            if pp_np then put(noun(ctx,pp_np,"i")); i=pp_after end
+                        end
                     elseif vtoken(t[i]) and t[i].pos.v.feature=="ing" then
                         local vs=candidate(data,t[i],"v")
                         if vs then
@@ -1367,6 +1389,10 @@ clause = function(ctx, first, last, depth, gap, inherited, inherited_label)
                         end
                         put(pp_out or single(ctx,t[i]))
                         i=i+1
+                        if i<=last and (t[i].word=="with" or t[i].word=="in") then
+                            local pp_np,pp_after=np(ctx,i+1,last)
+                            if pp_np then put(noun(ctx,pp_np,"i")); i=pp_after end
+                        end
                     else break end
                 end
             else put(single(ctx,t[i])); i=i+1 end

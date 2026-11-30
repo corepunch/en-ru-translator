@@ -145,6 +145,10 @@ assert(engine.translate("Filled with smoke, the room feels oppressive.", options
 assert(engine.translate("Covered in dust.", options)
     :find("окрыт", 1, true), "participial phrase: covered in")
 
+-- "with" after past participle becomes instrumental without preposition.
+assert(not engine.translate("A surface cluttered with tools.", options)
+    :find(" с ", 1, true), "with after participle uses bare instrumental")
+
 -- "it" with copula becomes "это", not "оно".
 check("It is not a real streetlamp.", "Это не настоящий уличный фонарь.")
 

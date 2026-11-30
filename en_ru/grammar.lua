@@ -317,12 +317,39 @@ local function np(ctx, i, last, depth)
         (i+1==last or not lexical_head(t[i+2])) then
         mods.post=candidate(data,t[i+1],"a").word; i=i+1
     end
+    local participle
+    if not p and i<last and vtoken(t[i+1]) and t[i+1].pos.v.feature
+        and (t[i+1].pos.v.feature=="past" or t[i+1].pos.v.feature=="ing")
+        and (i+1==last or (t[i+2] and preps[t[i+2].word] and not is_place(t[i+2].word))
+            or (t[i+2] and t[i+2].raw==",")) then
+        local vt=t[i+1]
+        local vsense=candidate(data,vt,"v")
+        if vsense then
+            local gender=par and par.flags:sub(1,1) or "m"
+            local part_form=vt.pos.v.feature=="past" and lex.passive(data,vsense.word,{num=number,gender=gender})
+            local pp_prep, pp_obj
+            local pp_end=i+2
+            if i+2<=last and preps[t[i+2].word] then
+                local pp=preps[t[i+2].word]
+                pp_prep=pp[1]
+                local obj_np,obj_end=np(ctx,i+3,last,(depth or 0)+1)
+                if obj_np then
+                    pp_obj={group=obj_np, case=pp[2]}
+                    pp_end=obj_end
+                end
+            end
+            participle={word=part_form or vsense.word, pp_prep=pp_prep, pp_obj=pp_obj,
+                feature=vt.pos.v.feature}
+            i=pp_end-1
+        end
+    end
     local child, finish
     if (depth or 0)<3 and i+2<=last and t[i+1].word=="of" then
         child,finish=np(ctx,i+2,last,(depth or 0)+1)
     end
-    return {lemma=lemma, complement=complement, child=child, num=number, person=p and p[3] or "3", gender=p and p[4] or
-        par and par.flags:sub(1,1) or "m", animate=par and par.flags:sub(2,2) or p and "+" or "-",
+    return {lemma=lemma, complement=complement, child=child, participle=participle, num=number, person=p and p[3] or "3",
+        gender=p and p[4] or par and par.flags:sub(1,1) or "m",
+        animate=par and par.flags:sub(2,2) or p and "+" or "-",
         neg=neg, mods=mods, possessive=possessive, count=count, quantity=quantity, word=english_lemma,
         content=sense and sense.frame == "content", token=head}, finish or i + 1
 end
@@ -359,6 +386,15 @@ local function noun(ctx, group, case, pp)
     if group.gen_owner then forms[#forms+1]=noun(ctx,group.gen_owner,"g") end
     if group.child then forms[#forms+1]=noun(ctx,group.child,"g") end
     if group.mods.gen_mod then forms[#forms+1]=lex.noun(ctx.data,group.mods.gen_mod.lemma,"s","g") end
+    if group.participle then
+        forms[#forms+1]=group.participle.word
+        if group.participle.pp_prep then
+            forms[#forms+1]=group.participle.pp_prep
+            if group.participle.pp_obj then
+                forms[#forms+1]=noun(ctx,group.participle.pp_obj.group,group.participle.pp_obj.case,true)
+            end
+        end
+    end
     if group.mods.post then
         forms[#forms+1]=lex.adjective(ctx.data,group.mods.post,"s","n","g","-")
     end

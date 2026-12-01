@@ -1105,6 +1105,10 @@ clause = function(ctx, first, last, depth, gap, inherited, inherited_label)
         return tokenize.format(words)
     end
     i=nextpos
+    local need_to = v.root=="need" and t[i] and t[i].word=="to" and i+1<=last
+        and vtoken(t[i+1]) and not t[i+1].aux
+    local seem_to = v.root=="seem" and t[i] and t[i].word=="to" and i+1<=last
+        and vtoken(t[i+1]) and not t[i+1].aux
     local copula,possess = v.root=="be",v.root=="have"
     local sentential=t[i] and t[i].word=="that" and i<last and
         (ctx.t[i+1].pos.n or pronouns[ctx.t[i+1].word] or existential_at(ctx,i+1,last))
@@ -1158,8 +1162,10 @@ clause = function(ctx, first, last, depth, gap, inherited, inherited_label)
         if inherited_label then put(inherited_label)
         elseif possess and obj then put("у " .. noun(ctx,subject,"g",true))
         elseif copula and subject.token and subject.token.word=="it" then put("это")
+        elseif need_to then put(noun(ctx,subject,"d"))
         else put(noun(ctx,subject,"n")) end
         if coord_subject then put("и"); put(noun(ctx,coord_subject,"n")) end
+        if seem_to then put(",") end
         if rel then if not is_content then put(",") end; put(rel); put(",") end
         if deferred_pp then
             if preps[t[deferred_pp].word] then
@@ -1187,6 +1193,42 @@ clause = function(ctx, first, last, depth, gap, inherited, inherited_label)
         if v.tense~="present" then put(lex.verb(data,"быть",features,v.tense))
         elseif obj and subject and not pronouns[subject.token.word] and subject.word~="this"
             and not obj.token.pos.a then put("—") end
+    elseif need_to then
+        if neg then put("не") end
+        put("нужно")
+        if v.tense=="past" then put("было")
+        elseif v.tense=="future" then put("будет") end
+        local inf_obj,inf_end
+        if i+2<=last then inf_obj,inf_end=tail_np(ctx,i+2,last) end
+        local inf_dir=false
+        for j=inf_obj and inf_end or i+2,math.min(last,i+6) do
+            if place_particle(t,j,last) or
+                dir_preps[t[j].word] and t[j+1] and
+                (lexical_head(t[j+1]) or articles[t[j+1].word]) then
+                inf_dir=true; break end
+        end
+        local inf_word,inf_frame=sense(ctx,{token=t[i+1],tense="inf"},inf_obj,false,inf_dir)
+        put(inf_word); i=i+2
+        if inf_obj and inf_frame~="intr" and inf_frame~="motion" then
+            put(noun(ctx,inf_obj,object_case(inf_frame))); i=inf_end
+        end
+    elseif seem_to then
+        put("кажется,")
+        if neg then put("не") end
+        local comp_obj,comp_end
+        if i+2<=last then comp_obj,comp_end=tail_np(ctx,i+2,last) end
+        local comp_dir=false
+        for j=comp_obj and comp_end or i+2,math.min(last,i+6) do
+            if place_particle(t,j,last) or
+                dir_preps[t[j].word] and t[j+1] and
+                (lexical_head(t[j+1]) or articles[t[j+1].word]) then
+                comp_dir=true; break end
+        end
+        local comp_lemma,comp_frame=sense(ctx,{token=t[i+1],tense=v.tense},comp_obj,false,comp_dir)
+        put(lex.verb(data,comp_lemma,features,v.tense)); i=i+2
+        if comp_obj and comp_frame~="intr" and comp_frame~="motion" then
+            put(noun(ctx,comp_obj,object_case(comp_frame))); i=comp_end
+        end
     else
         if neg then put("не") end
         if v.modal and not v.passive then
@@ -1460,7 +1502,8 @@ clause = function(ctx, first, last, depth, gap, inherited, inherited_label)
             local adj=candidate(data,t[i],"a")
             if adj then
                 if t[i].pos.a.feature=="comp" then put("более") end
-                put(lex.adjective(data,adj.word,features.num,features.gender,"n",features.animate or "-"))
+                local adj_case=linking and "i" or "n"
+                put(lex.adjective(data,adj.word,features.num,features.gender,adj_case,features.animate or "-"))
             else put(single(ctx,t[i])) end
             i=i+1
             if linking then
@@ -1469,7 +1512,8 @@ clause = function(ctx, first, last, depth, gap, inherited, inherited_label)
                     put(joins[t[i].word])
                     local coord_adj=candidate(data,t[i+1],"a")
                     if coord_adj then
-                        put(lex.adjective(data,coord_adj.word,features.num,features.gender,"n",features.animate or "-"))
+                        if t[i+1].pos.a and t[i+1].pos.a.feature=="comp" then put("более") end
+                        put(lex.adjective(data,coord_adj.word,features.num,features.gender,"i",features.animate or "-"))
                     else put(single(ctx,t[i+1])) end
                     i=i+2
                 end

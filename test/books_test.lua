@@ -171,6 +171,23 @@ assert(engine.translate("Mr. Hudson was here.", options)
 assert(engine.translate("Mrs. Hudson opens the door.", options)
     :find("Миссис", 1, true), "Mrs. → миссис")
 
+-- "need to" becomes dative + нужно + infinitive.
+check("You need to find the key.", "Тебе нужно найти ключ.")
+assert(engine.translate("She needs to leave.", options)
+    :find("нужно уйти", 1, true), "need to: 3rd person dative + infinitive")
+assert(engine.translate("He needed to open the door.", options)
+    :find("нужно было", 1, true), "need to: past tense uses было")
+
+-- "seem to" becomes parenthetical кажется with conjugated complement.
+assert(engine.translate("She seems to know.", options)
+    :find("кажется,", 1, true), "seem to: parenthetical кажется")
+
+-- Linking verb adjective uses instrumental case (not nominative).
+assert(engine.translate("The air grows colder.", options)
+    :find("холодным", 1, true), "linking verb: comparative adj in instrumental")
+assert(engine.translate("The room becomes dark.", options)
+    :find("тёмной", 1, true), "linking verb: adj in instrumental")
+
 -- Adventure adapter headings.
 local function heading(en, ru)
     local got = locale.heading(en)

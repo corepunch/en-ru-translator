@@ -344,14 +344,12 @@ rooftop	n	крыша
 cover	n	крышка
 lamp	n	лампа
 lamp	n	фонарь
-door	n	дверь
 neck	n	шея
 jaw	n	челюсть
 eye	n	глаз
 tongue	n	язык
 tooth	n	зуб
 teeth	n	зубы
-paw	n	лапа
 cobweb	n	паутина
 moonlight	n	лунный свет
 # additional IF verbs
@@ -370,7 +368,6 @@ tremble	v	дрожать	intr
 chime	v	звонить	intr
 balance	v	балансировать	intr
 balance	v	балансировать	obj
-block	v	преграждать	obj
 buy	v	покупать	obj
 wound	v	заводить	obj
 # compound nouns
@@ -646,3 +643,158 @@ initial	n	инициал
 wax	a	восковой
 seal	n	печать
 drawer	n	ящик
+aside	r	в сторону
+mostly	r	в основном
+apart	r	на части
+hollowly	r	гулко
+knock	v	стучать	obj
+knock	n	стук
+whoever	p	кто бы ни
+whatever	p	что бы ни
+whenever	r	когда бы ни
+neither	p	ни один
+either	p	любой
+nearby	r	поблизости
+nearby	a	ближайший
+beneath	r	внизу
+upward	r	вверх
+outward	r	наружу
+forward	r	вперёд
+further	r	дальше
+somehow	r	как-то
+somewhere	r	где-то
+everywhere	r	повсюду
+nowhere	r	нигде
+elsewhere	r	в другом месте
+anybody	p	кто-нибудь
+nobody	p	никто
+somebody	p	кто-то
+everything	p	всё
+nothing	p	ничего
+something	p	что-то
+themselves	p	себя
+ourselves	p	себя
+yourself	p	себя
+herself	p	себя
+himself	p	себя
+altogether	r	совсем
+apparently	r	по-видимому
+barely	r	едва
+certainly	r	конечно
+clearly	r	явно
+directly	r	прямо
+entirely	r	полностью
+eventually	r	в конце концов
+fairly	r	довольно
+finally	r	наконец
+gently	r	мягко
+immediately	r	немедленно
+indeed	r	действительно
+instead	r	вместо этого
+nearly	r	почти
+occasionally	r	иногда
+partly	r	частично
+roughly	r	грубо
+scarcely	r	едва
+somewhat	r	несколько
+suddenly	r	вдруг
+surely	r	наверняка
+thoroughly	r	тщательно
+unlike	r	в отличие от
+usually	r	обычно
+widely	r	широко
+heavily	r	тяжело
+deeply	r	глубоко
+firmly	r	крепко
+sharply	r	резко
+swiftly	r	быстро
+thickly	r	густо
+thinly	r	тонко
+tightly	r	туго
+oddly	r	странно
+faintly	r	слабо
+grimly	r	мрачно
+hastily	r	поспешно
+cautiously	r	осторожно
+silently	r	молча
+patiently	r	терпеливо
+urgently	r	срочно
+vaguely	r	смутно
+wearily	r	устало
+bitterly	r	горько
+desperately	r	отчаянно
+fiercely	r	яростно
+reluctantly	r	неохотно
+eagerly	r	с нетерпением
+nervously	r	нервно
+proudly	r	гордо
+stubbornly	r	упрямо
+previously	r	ранее
+recently	r	недавно
+originally	r	изначально
+currently	r	в настоящее время
+meanwhile	r	тем временем
+afterward	r	после этого
+overhead	r	наверху
+alongside	r	рядом
+throughout	r	повсюду
+# wave 16 — book scan fixes
+tonight	r	сегодня ночью
+today	r	сегодня
+yesterday	r	вчера
+tomorrow	r	завтра
+ago	r	назад
+forever	r	навсегда
+dear	a	дорогой
+alone	a	одинокий
+alone	r	в одиночестве
+impossible	a	невозможный
+legible	a	разборчивый
+rotted	a	сгнивший
+naked	a	невооружённый
+familiar	a	знакомый
+particular	a	особенный
+remaining	a	оставшийся
+deliberate	a	намеренный
+unmistakable	a	безошибочный
+real	a	настоящий
+embossed	a	тиснёный
+labelled	a	помеченный
+mounted	a	установленный
+read	v	гласить	content
+seal	v	запечатать	obj
+attend	v	заниматься	ins
+whisper	v	шептать	obj
+forgive	v	простить	obj
+deserve	v	заслуживать	obj
+fix	v	чинить	obj
+mean	v	собираться	intr
+notice	v	замечать	obj
+describe	v	описывать	obj
+recognize	v	узнавать	obj
+confirm	v	подтверждать	obj
+suggest	v	предполагать	content
+indicate	v	указывать	na_acc
+contain	v	содержать	obj
+examine	v	осматривать	obj
+search	v	обыскивать	obj
+struggle	v	бороться	intr
+survive	v	выживать	intr
+promise	v	обещать	content
+pretend	v	притворяться	intr
+mattress	n	матрас
+frame	n	рамка
+god	n	бог
+saint	n	святой
+master	n	хозяин
+journal	n	дневник
+dust	n	пыль
+cobblestone	n	булыжник
+shadow	n	тень
+pole	n	столб
+label	n	этикетка
+detail	n	деталь
+threat	n	угроза
+happen	v	происходить	intr
+distance	n	расстояние
+another	a	другой

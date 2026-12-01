@@ -66,4 +66,9 @@ check("They waited inside the house.", "Они ждали в доме.")
 check("He sat outside the house.", "Он сидел за домом.")
 check("She worked at home.", "Она работала дома.")
 assert(not engine.translate("He drove home the point.", options):find("домой",1,true))
+-- "of" genitive must not leak as a literal in verb-less or complex fallback clauses
+assert(not engine.translate("What was once a garden is now a tangle of weeds.", options):find(" of ",1,true),
+    "'of' leaked in no-verb fallback")
+assert(not engine.translate("Inside was a vast brass mechanism of interlocking gears.", options):find(" of ",1,true),
+    "'of' leaked in inverted clause fallback")
 print("Locative transfer and nominal controls passed")

@@ -398,7 +398,7 @@ local function np(ctx, i, last, depth)
         and not title_words[head.word]
         and not data.words[head.word.." "..t[i+1].word]
         and not t[i+1].aux
-        and not (i+2 <= last and t[i+2].word == "'s") then
+        and not (i+2 <= last and t[i+2].word == "'s" and t[i+1].raw:match("^%u")) then
         local mod_sense=candidate(data,head,"n")
         if mod_sense then mods.gen_mod={lemma=mod_sense.word, word=head.word, token=head} end
         i=i+1; head=t[i]
@@ -1007,6 +1007,13 @@ clause = function(ctx, first, last, depth, gap, inherited, inherited_label)
             if pp or is_place(t[j].word) then
                 local loc,loc_end=place(ctx,j,last,false)
                 if loc then words[#words+1]=loc; j=loc_end
+                elseif pp then
+                    local group,following=np(ctx,j+1,last)
+                    if group then
+                        if pp[1] ~= "" then words[#words+1]=pp[1] end
+                        words[#words+1]=noun(ctx,group,pp[2],true)
+                        j=following
+                    else words[#words+1]=single(ctx,t[j]); j=j+1 end
                 else words[#words+1]=single(ctx,t[j]); j=j+1 end
             elseif joins[t[j].word] and j<last then
                 words[#words+1]=joins[t[j].word]
@@ -1259,6 +1266,20 @@ clause = function(ctx, first, last, depth, gap, inherited, inherited_label)
             local part, post=subject_relative(ctx,obj,i,last,depth)
             local content
             if not part and i<last and not vtoken(t[i]) then part,post,content=relative(ctx,obj,i,last,true) end
+            if not part and t[i].word=="where" then
+                local w_subj,w_after=np(ctx,i+1,last)
+                local w_vs=w_subj and w_after or i+1
+                local _,w_ve=verb(ctx,w_vs,last)
+                if w_ve then
+                    local stop=w_ve
+                    while stop<=last and not joins[t[stop].word] and t[stop].raw~="," do
+                        if vtoken(t[stop]) then break end
+                        stop=stop+1
+                    end
+                    part="где "..clause(ctx,i+1,stop-1,(depth or 0)+1)
+                    post=stop
+                end
+            end
             if part then if not content then put(",") end; put(part); i=post end
         end
     end
@@ -1283,6 +1304,8 @@ clause = function(ctx, first, last, depth, gap, inherited, inherited_label)
         elseif w=="as" and linked_subject and linked_verb and vtoken(t[linked_verb]) then
             if out[#out]~="," then put(",") end
             put("когда"); put(clause(ctx,i+1,last,depth+1)); break
+        elseif w=="as" and linked_subject then
+            put(noun(ctx,linked_subject,"i")); i=linked_verb
         elseif w=="right" and place(ctx,i+1,last,frame=="motion") then
             put("прямо"); i=i+1
         elseif (w=="and" or w=="or") and linked_subject
